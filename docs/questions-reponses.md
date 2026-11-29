@@ -6,7 +6,7 @@ Des réponses courtes, pour l'oral.
 Parce qu'elles sont payées, et qu'elles ne cèdent rien. La firme de l'auteur reçoit 100 % de la refacturation interne. Le mémo reste chez elle, l'auteur est cité et notifié à chaque usage. Aujourd'hui, un mémo déjà écrit ne rapporte plus rien. Avec Relais, il est réutilisé.
 
 **Et si l'IA invente ?**
-Le modèle rédige, mais c'est le code qui décide de ce qui est montré. Chaque phrase doit citer un extrait exact du mémo. Chaque chiffre doit y figurer, sinon la phrase est retirée. Sur 250 questions scellées, il y a eu 0 contenu faux. Quand Relais n'est pas sûr, il propose un expert au lieu de répondre.
+Le modèle rédige, mais c'est le code qui décide de ce qui est montré. Chaque phrase doit citer un extrait exact du mémo. Chaque chiffre doit y figurer, sinon la phrase est retirée. Sur la dernière série scellée (211 questions), 0 réponse automatique fausse et 0 contenu faux. Quand Relais n'est pas sûr, il propose un expert au lieu de répondre.
 
 **Qu'est-ce qu'on voit avant de payer ?**
 Quel mémo, quel auteur et quelle firme, la date, en quoi la situation ressemble à la sienne, et un score de confiance calculé par le code. On ne voit pas la réponse elle-même : sinon, il n'y aurait plus rien à payer.
@@ -26,10 +26,16 @@ Trois raisons :
 - il ne rémunère pas l'auteur ;
 - il ne vérifie pas ses citations.
 
-Sur la même série de questions, avec les mêmes mémos, Relais fait 163/175 contre 156 pour Claude Code et 144 pour Codex. Relais peut aussi s'ouvrir dans Copilot (via Copilot Studio) comme point d'entrée.
+Sur la même série de 211 questions scellées, avec les mêmes mémos, Relais fait 192 contre 174 pour Claude Code et 166 pour Codex. Et Claude Code, branché sur le dossier des mémos, a envoyé chez Anthropic le texte de mémos réservés au contact sur 59 % des questions. Relais peut aussi s'ouvrir dans Copilot (via Copilot Studio) comme point d'entrée.
+
+**Est-ce que quelque chose part chez Anthropic ou OpenAI ?**
+Oui : tout ce que le modèle lit part chez son fournisseur. C'est pour ça que Relais ne lui donne que les mémos utilisables, des pays demandés, pour cette question. Le texte d'un mémo réservé au contact ou périmé ne lui est jamais remis, donc il ne peut pas partir. Un agent comme Claude Code ou Codex branché sur le dossier des mémos lit tout : sur la série v10, du texte de mémos non utilisables est parti chez le fournisseur sur 59 % des questions avec Claude Code, 24 % avec Codex. En production, le modèle tourne dans l'environnement de KPMG (Azure OpenAI ou Claude dans Microsoft Foundry), sous contrat d'entreprise, sans entraînement sur les données.
+
+**Et une question sur trois ou quatre pays ?**
+Relais répond pays par pays. Un pays qu'aucun mémo utilisable ne couvre n'est ni répondu ni facturé : on voit son expert, à contacter gratuitement.
 
 **Qu'est-ce qui ne marche pas encore bien ?**
-Les questions sur trois pays ou plus : Relais y est trop prudent et renvoie vers un expert. L'app n'existe que sur Mac pour l'instant. Et les mémos de la démo sont générés : il faut un pilote avec de vrais mémos.
+Les questions sur trois ou quatre pays : Relais y laisse encore parfois un pays ouvert par prudence (14 justes sur 24 en v10, contre 10 pour Claude Code et 2 pour Codex). L'app n'existe que sur Mac pour l'instant. Et les mémos de la démo sont générés : il faut un pilote avec de vrais mémos.
 
 **Comment avez-vous mesuré ?**
 Avec des séries de questions scellées avant chaque mesure, sans que personne les lise. Chaque série n'est utilisée qu'une fois. Le détail est dans [benchmarks.md](benchmarks.md).
