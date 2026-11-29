@@ -157,6 +157,9 @@ struct PreviewCard: View {
             }
             .card()
 
+            if !turn.openParts.isEmpty {
+                OpenParts(turn: turn)
+            }
             if turn.expert != nil {
                 ExpertFollowUp(turn: turn)
             } else {
@@ -633,6 +636,75 @@ struct PreviewReport: View {
     }
 }
 
+/// The countries of the question that no usable memo answers: the answer covers the others; for these, an expert.
+struct OpenParts: View {
+    let turn: Turn
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(RelaisType.title).foregroundStyle(RelaisColor.ink)
+                Text("Aucun mémo utilisable ne répond pour \(turn.openParts.count > 1 ? "ces pays" : "ce pays") : "
+                     + "la réponse n'en dit rien et ne le facture pas. Son expert peut vous répondre, le contacter est gratuit.")
+                    .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ForEach(turn.openParts) { part in OpenPartRow(turn: turn, part: part) }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .card(RelaisColor.canvas, line: RelaisColor.hairline)
+    }
+
+    private var title: String {
+        let names = turn.openParts.map { Format.country($0.country) }
+        return names.count == 1 ? "\(names[0]) : à voir avec un expert" : "À voir avec un expert : " + names.joined(separator: ", ")
+    }
+}
+
+struct OpenPartRow: View {
+    let turn: Turn
+    let part: OpenPart
+    @Environment(AppModel.self) private var model
+    @State private var confirm = false
+
+    private var expert: OpenPart.Expert? { part.experts?.first }
+    private var sent: Bool { expert.map { turn.expert?.expertAuthorId == $0.authorId } ?? false }
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(Format.country(part.country)).font(RelaisType.sans(14, .medium)).foregroundStyle(RelaisColor.ink)
+                Text(byline).font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            if let e = expert {
+                if sent {
+                    Label("Question envoyée", systemImage: "checkmark")
+                        .font(RelaisType.caption).foregroundStyle(RelaisColor.success)
+                } else {
+                    Button("Contacter — gratuit") { confirm = true }
+                        .buttonStyle(QuietButtonStyle(outlined: true))
+                        .disabled(turn.expert != nil || model.busyTurn == turn.id)
+                        .confirmationDialog("Envoyer votre question à \(e.authorName) ?", isPresented: $confirm) {
+                            Button("Envoyer la question") { Task { await model.escalate(turn, expert: e.authorId) } }
+                        } message: {
+                            Text("\(e.authorName) la reçoit dans Relais. Le contacter est gratuit, et rien n'est "
+                                 + "refacturé sans votre accord.")
+                        }
+                }
+            }
+        }
+    }
+
+    private var byline: String {
+        guard let e = expert else { return "Pas encore d'expert identifié sur ce point" }
+        let who = [e.authorName, e.authorService].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+        return [who, e.firmIso.map(Format.firm)].compactMap { $0 }.joined(separator: " · ")
+    }
+}
+
 /// Memos of other firms on the same situation, for a client of another country: not part of the answer, not paid,
 /// their authors can be contacted for free.
 struct RelatedMemos: View {
@@ -851,6 +923,9 @@ struct LevelOneAnswer: View {
                 }
             }
 
+            if !turn.openParts.isEmpty {
+                OpenParts(turn: turn)
+            }
             if !turn.related.isEmpty {
                 RelatedMemos(turn: turn, result: result)
             }
@@ -1041,7 +1116,7 @@ struct ReceiptCard: View {
                     label("Signature")
                     Text("ed25519 · ").foregroundStyle(RelaisColor.inkSecondary)
                     Text(signature).foregroundStyle(ok ? RelaisColor.accentText : RelaisColor.danger)
-                    Text(ok ? " · vérifiée" : " · NON vérifiée").foregroundStyle(ok ? RelaisColor.inkTertiary : RelaisColor.danger)
+                    Text(ok ? " · vérifiée sur ce Mac" : " · NON vérifiée").foregroundStyle(ok ? RelaisColor.inkTertiary : RelaisColor.danger)
                 }
             }
             .font(RelaisType.num(11.5))
@@ -1087,7 +1162,7 @@ struct SignatureLine: View {
     private var text: String {
         let print = receipt.sha256.map { " · empreinte \($0.prefix(12))…" } ?? ""
         return receipt.verified == true
-            ? "Réponse signée par le moteur Relais, signature vérifiée\(print)"
+            ? "Réponse signée par le moteur Relais, signature vérifiée sur ce Mac\(print)"
             : "Signature du moteur non vérifiée : ne vous fiez pas à cette réponse sans contrôle\(print)"
     }
 }

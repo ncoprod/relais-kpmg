@@ -222,10 +222,24 @@ struct DashboardView: View {
             VStack(alignment: .leading, spacing: 16) {
                 if let d = data {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("\(Format.euros(d.earningsEur)) reversés à votre firme")
-                            .font(RelaisType.head(22, .semibold)).foregroundStyle(RelaisColor.ink)
-                        Text("\(Format.count(d.memos.count, "mémo publié", "mémos publiés")), \(Format.count(d.uses, "réponse les a cités", "réponses les ont cités")), \(Format.count(d.expertRequests, "demande d'expert", "demandes d'expert"))")
-                            .font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
+                        if d.memos.isEmpty {
+                            Text("Vous n'avez pas encore de mémo publié.")
+                                .font(RelaisType.head(22, .semibold)).foregroundStyle(RelaisColor.ink)
+                        } else if d.paidAtEngine == true && d.earningsEur == 0 {
+                            // the network's engine sells automatic answers: this node does not know what they paid
+                            Text(Format.count(d.memos.count, "mémo publié", "mémos publiés"))
+                                .font(RelaisType.head(22, .semibold)).foregroundStyle(RelaisColor.ink)
+                        } else {
+                            Text("\(Format.euros(d.earningsEur)) reversés à votre firme")
+                                .font(RelaisType.head(22, .semibold)).foregroundStyle(RelaisColor.ink)
+                        }
+                        if !d.memos.isEmpty {
+                            Text(summary(d)).font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
+                        }
+                        if model.invitation != nil {
+                            Text("Connecté en tant que \(d.authorId)")
+                                .font(RelaisType.caption).foregroundStyle(RelaisColor.caption)
+                        }
                     }
                     ExpertInboxSection()
                     Hairline()
@@ -249,8 +263,28 @@ struct DashboardView: View {
         .background(RelaisColor.canvas)
         .navigationTitle("Mes mémos")
         .task(id: model.authorId) {
-            do { data = try await model.api.dashboard(model.authorId) } catch { failure = error.localizedDescription }
+            do {
+                data = try await model.api.dashboard(model.authorId)
+                failure = nil
+            } catch { failure = error.localizedDescription }
         }
+    }
+
+    /// On the network the author is the signed-in user (the bridge ignores the id); with the network's engine, the
+    /// author's firm's node counts the questions it released their memos for, not the answers paid at the engine.
+    private func summary(_ d: AuthorDashboard) -> String {
+        var parts = [Format.count(d.memos.count, "mémo publié", "mémos publiés")]
+        if d.paidAtEngine == true {
+            parts.append("\(d.memos.count > 1 ? "lus" : "lu") par le moteur pour \(Format.count(d.released ?? 0, "question"))")
+        } else {
+            parts.append(Format.count(d.uses, "réponse les a cités", "réponses les ont cités"))
+        }
+        parts.append(Format.count(d.expertRequests, "demande d'expert", "demandes d'expert"))
+        var out = parts.joined(separator: ", ")
+        if d.paidAtEngine == true {
+            out += ". Les paiements des réponses automatiques sont tenus par le moteur du réseau, pas par le nœud de votre firme."
+        }
+        return out
     }
 }
 
