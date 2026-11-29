@@ -495,7 +495,8 @@ struct Turn: Codable, Hashable, Identifiable {
 
     var waiting: Bool { result == nil && failure == nil }
     /// The answer once released by validation (older saves carried it in the result).
-    var answer: [AnswerSentence]? { validation?.answer ?? result?.answer }
+    // once paid, only the answer of the validation (the one the receipt is checked against), never the ask's
+    var answer: [AnswerSentence]? { validation.map { $0.answer } ?? result?.answer }
     var memos: [MemoRef] { validation?.memos ?? result?.memos ?? [] }
     var brief: Brief? { validation?.brief }
     var receipt: Receipt? { validation?.receipt }
