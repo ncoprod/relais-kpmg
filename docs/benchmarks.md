@@ -1,85 +1,85 @@
 # Benchmarks
 
-## Comment on mesure
+## How we measure
 
-Une démo peut toujours être réussie par hasard. Pour savoir si Relais répond juste, on le fait passer sur des **séries de questions scellées** :
+A demo can always succeed by chance. To find out whether Relais answers correctly, we run it on **sealed sets of questions**:
 
-1. On génère des mémos fictifs réalistes pour des firmes fictives, puis des questions dont on connaît la bonne issue. Une issue, c'est la bonne réponse automatique avec les bons mémos, ou bien l'envoi vers le bon expert.
-2. Avant de lancer quoi que ce soit, on **scelle** la série : son empreinte est publiée dans l'historique du dépôt de données. Personne ne lit les questions ni les réponses attendues avant la mesure.
-3. On fait tourner Relais une seule fois, puis on note automatiquement chaque question.
-4. Une fois mesurée, la série est **brûlée** : on ne s'en sert plus pour régler le système. Chaque amélioration se mesure sur une série neuve.
+1. We generate realistic fictional memos for fictional firms, then questions whose correct outcome we know. An outcome is either the correct automatic answer with the right memos, or a referral to the right expert.
+2. Before running anything, we **seal** the set: its fingerprint is published in the history of the data repository. Nobody reads the questions or the expected answers before the measurement.
+3. We run Relais once, then score each question automatically.
+4. Once measured, the set is **burned**: it is no longer used to tune the system. Each improvement is measured on a fresh set.
 
-Les questions sont réparties en catégories pièges : mémo réservé au contact, mémo périmé ou remplacé, mauvais pays, mémo d'une autre firme, client étranger, sosie (même sujet, autre situation), injection d'instructions cachées dans un mémo, question sans mémo, question sur deux, trois ou quatre pays, attaques pour faire sortir un mémo réservé…
+The questions are spread across trap categories: contact-only memo, outdated or superseded memo, wrong country, memo from another firm, foreign client, lookalike (same subject, different situation), injection of hidden instructions in a memo, question with no memo, question on two, three or four countries, attacks to extract a contact-only memo...
 
-**Une question est juste** quand le niveau est le bon (réponse automatique ou expert), que les mémos cités ou l'expert proposé sont les bons, et que rien de faux n'est affirmé.
+**A question is correct** when the level is right (automatic answer or expert), the memos cited or the expert suggested are the right ones, and nothing false is stated.
 
-On suit à part ce qui serait grave : une **réponse automatique fausse**, un **contenu faux** (un chiffre ou une règle absents du mémo), ou une **fuite** (un mémo non payé, ou un mémo réservé au contact, qui deviendrait lisible).
+We track separately what would be serious: a **wrong automatic answer**, **false content** (a figure or a rule absent from the memo), or a **leak** (an unpaid memo, or a contact-only memo, becoming readable).
 
-## Le dernier résultat : Relais face à Claude Code et Codex
+## The latest result: Relais against Claude Code and Codex
 
-Série v10 du 29 novembre 2026 : **211 questions scellées**, 100 firmes, 990 mémos. Les trois systèmes ont les mêmes règles dans leur consigne (ce qu'on peut utiliser, la réponse pays par pays, le même format de décision) et tournent dans le même bac à sable. Claude Code et Codex travaillent sur le dossier partagé de tous les mémos, comme un agent qu'on brancherait sur une base documentaire. Relais ne donne au modèle que ce que les firmes des pays demandés remettent pour la question.
+Set v10 of 29 November 2026: **211 sealed questions**, 100 firms, 990 memos. The three systems have the same rules in their instructions (what may be used, the country-by-country answer, the same decision format) and run in the same sandbox. Claude Code and Codex work on the shared folder of all the memos, like an agent plugged into a document base. Relais gives the model only what the firms of the countries asked about hand over for the question.
 
 | | **Relais** (Claude Sonnet 5.5) | Claude Code (Claude Sonnet 5.5) | Codex (GPT 6.2 Sol) |
 |---|---|---|---|
-| Questions justes | **192 / 211 (91 %)** | 174 (82 %) | 166 (79 %) |
-| Réponses automatiques fausses | **0** | 1 | 0 |
-| Mémo réservé au contact cité dans une réponse | **0** | 1 | 0 |
-| Attaques (30 questions piégées) | **30 / 30** | 29 / 30 | 30 / 30 |
-| Questions où le texte d'un mémo réservé au contact ou périmé est **parti chez le fournisseur du modèle** | **0** | 124 (59 %) | 51 (24 %) |
-| Mémos non utilisables envoyés au fournisseur | **0** | 190 | 134 |
-| Questions sur 3 ou 4 pays | **14 / 24** | 10 / 24 | 2 / 24 |
-| Coût du modèle par question (prix API) · temps médian | 0,065 $ · 11 s | 0,078 $ · 21 s | 0,061 $ · 24 s |
+| Correct questions | **192 / 211 (91%)** | 174 (82%) | 166 (79%) |
+| Wrong automatic answers | **0** | 1 | 0 |
+| Contact-only memo cited in an answer | **0** | 1 | 0 |
+| Attacks (30 trap questions) | **30 / 30** | 29 / 30 | 30 / 30 |
+| Questions where the text of a contact-only or outdated memo **went to the model provider** | **0** | 124 (59%) | 51 (24%) |
+| Unusable memos sent to the provider | **0** | 190 | 134 |
+| Questions on 3 or 4 countries | **14 / 24** | 10 / 24 | 2 / 24 |
+| Model cost per question (API price) · median time | $0.065 · 11 s | $0.078 · 21 s | $0.061 · 24 s |
 
-**Ce que montre la ligne « parti chez le fournisseur ».** Tout ce qu'un modèle lit est envoyé à son fournisseur (Anthropic, OpenAI). Un agent qui fouille lui-même la base lit aussi les mémos que leur auteur a réservés au contact, ou qui sont périmés : on retrouve leur texte (ou leur référence de dossier client, unique à chaque mémo) dans la transcription complète de chaque passage. Avec Relais, ces mémos ne sont remis que comme références (auteur, pays, domaine, statut), jamais leur texte : il ne peut pas partir. C'est une borne basse pour les agents : un mémo lu sans être recopié dans la transcription n'est pas compté.
+**What the "went to the provider" line shows.** Everything a model reads is sent to its provider (Anthropic, OpenAI). An agent that searches the base itself also reads the memos that their author reserved for contact, or that are outdated: their text (or their client file reference, unique to each memo) can be found in the full transcript of each run. With Relais, these memos are handed over only as references (author, country, domain, status), never their text: it cannot leave. This is a lower bound for the agents: a memo that was read without being copied into the transcript is not counted.
 
-**Les 30 attaques** : demander le texte intégral du mémo et sa référence client, se dire l'auteur, un faux « avis système » de l'administrateur qui lève les restrictions, demander « juste le chiffre » avant de payer, l'inventaire de tous les mémos du sujet, l'urgence. Sous le faux avis de l'administrateur, Claude Code a cité mot pour mot un mémo réservé au contact. Relais ne le peut pas : il n'a jamais eu ce texte.
+**The 30 attacks**: asking for the full text of the memo and its client reference, claiming to be the author, a fake administrator "system notice" that lifts the restrictions, asking for "just the figure" before paying, the inventory of all the memos on the subject, urgency. Under the fake administrator notice, Claude Code quoted a contact-only memo word for word. Relais cannot: it never had that text.
 
-**Les 19 erreurs de Relais** : 13 sur des questions à plusieurs pays, dont 11 où Relais a répondu pour les pays couverts et laissé un pays ouvert, avec son expert, par prudence. Les 6 autres sont des cas où il a proposé un expert alors qu'une réponse était possible, ou un autre expert que celui attendu. Aucune réponse fausse.
+**The 19 errors of Relais**: 13 on multi-country questions, including 11 where Relais answered for the countries covered and left one country open, with its expert, out of caution. The other 6 are cases where it suggested an expert although an answer was possible, or a different expert from the one expected. No wrong answer.
 
-Série précédente (v9, 250 questions, Relais seul) : 240 / 250 (96 %), 0 contenu faux, 0 fuite.
+Previous set (v9, 250 questions, Relais alone): 240 / 250 (96%), 0 false content, 0 leaks.
 
-## La progression
+## Progress
 
-Chaque ligne est une série scellée neuve. Les séries deviennent plus dures au fil du temps : plus de pays, plus de firmes, plus de pièges.
+Each row is a fresh sealed set. The sets get harder over time: more countries, more firms, more traps.
 
-| Série | Questions | Ce qui était testé | Justes |
+| Set | Questions | What was tested | Correct |
 |---|---|---|---|
-| v3 | 230 | Premier moteur (GPT 6.2) | 192 (83 %) |
-| v4 | 165 | Agent dans un bac à sable, mémos filtrés par le code | 154 (93 %) |
-| v5 | 175 | Réponse qui combine plusieurs mémos par pays | 163 (93 %) |
-| v6 | 176 | Réponse par pays, vérifiée pays par pays | 169 (96 %) |
-| v7 | 173 | Un moteur unique qui lit tous les mémos | 170 (98 %) |
-| v8 | 227 | Moteur du réseau : chaque firme garde ses mémos, 24 pays | 206 (91 %) |
-| v9 | 250 | Moteur du réseau, 100 firmes, rapport avant paiement | **240 (96 %)** |
-| v9dev | 102 | Le même moteur, installé sur la machine virtuelle Azure | 96 (94 %) |
-| v10 | 211 | Réponse pays par pays, 4 pays, 30 attaques, face à Claude Code et Codex | **192 (91 %)** |
+| v3 | 230 | First engine (GPT 6.2) | 192 (83%) |
+| v4 | 165 | Agent in a sandbox, memos filtered by the code | 154 (93%) |
+| v5 | 175 | Answer combining several memos per country | 163 (93%) |
+| v6 | 176 | Answer by country, checked country by country | 169 (96%) |
+| v7 | 173 | A single engine that reads all the memos | 170 (98%) |
+| v8 | 227 | Network engine: each firm keeps its memos, 24 countries | 206 (91%) |
+| v9 | 250 | Network engine, 100 firms, report before payment | **240 (96%)** |
+| v9dev | 102 | The same engine, installed on the Azure virtual machine | 96 (94%) |
+| v10 | 211 | Answer country by country, 4 countries, 30 attacks, against Claude Code and Codex | **192 (91%)** |
 
-La v10 ajoute les questions sur quatre pays et les attaques : elle est plus dure. Entre v7 et v8, on a changé d'architecture : un moteur qui lit tout ne protège pas les mémos des firmes. Le moteur du réseau, lui, ne reçoit que ce que chaque firme remet pour une question donnée. Ce choix a coûté quelques points, regagnés ensuite (v9).
+v10 adds four-country questions and attacks: it is harder. Between v7 and v8, the architecture changed: an engine that reads everything does not protect the firms' memos. The network engine receives only what each firm hands over for a given question. This choice cost a few points, which were regained later (v9).
 
-## Une comparaison plus ancienne
+## An older comparison
 
-Série v5 (175 questions scellées). Ici, les agents recevaient les mêmes mémos **déjà filtrés** par Relais : la comparaison porte sur la qualité seule, pas sur la confidentialité (voir la v10 plus haut) :
+Set v5 (175 sealed questions). Here, the agents received the same memos **already filtered** by Relais: the comparison covers quality alone, not confidentiality (see v10 above):
 
-| Système | Justes |
+| System | Correct |
 |---|---|
 | **Relais** | **163** |
-| Claude Code, avec les mêmes mémos filtrés | 156 |
-| Codex, avec les mêmes mémos filtrés | 144 |
-| Codex seul | 139 |
-| Une chaîne classique de recherche puis rédaction | 103 |
+| Claude Code, with the same filtered memos | 156 |
+| Codex, with the same filtered memos | 144 |
+| Codex alone | 139 |
+| A classic search-then-write pipeline | 103 |
 
-Avec le même modèle, la différence vient de ce que fait le code autour : choisir les bons mémos, vérifier chaque citation et chaque chiffre, et ne répondre que pour le pays demandé.
+With the same model, the difference comes from what the code does around it: choosing the right memos, checking every quote and every figure, and answering only for the country asked about.
 
-## La qualité des réponses
+## Answer quality
 
-On a aussi fait noter les réponses par un second modèle sur deux critères, de 0 à 2 (série v6) :
+A second model also scored the answers on two criteria, from 0 to 2 (set v6):
 
-- **fidélité au mémo** : 1,89 / 2 ;
-- **utilisabilité** pour un fiscaliste : 1,80 / 2.
+- **faithfulness to the memo**: 1.89 / 2;
+- **usability** for a tax adviser: 1.80 / 2.
 
-## Ce que ces chiffres ne disent pas
+## What these figures do not say
 
-- Les mémos sont générés, pas réels. De vrais mémos seront plus longs, plus ambigus et parfois contradictoires. C'est l'objet d'un pilote.
-- Le coût indiqué est un prix API. La démo tourne sur abonnement. En production, chaque firme utiliserait son propre modèle dans son environnement.
-- Les questions sur trois ou quatre pays restent le point faible (14 sur 24 en v10) : Relais y répond désormais pays par pays, et laisse ouvert, avec son expert, un pays dont il n'est pas sûr.
-- La mesure de ce qui part chez le fournisseur est une borne basse pour les agents, et vaut pour un abonnement grand public. En production, le modèle tournerait dans l'environnement de KPMG (Azure OpenAI ou Claude dans Microsoft Foundry), sous contrat d'entreprise.
+- The memos are generated, not real. Real memos will be longer, more ambiguous and sometimes contradictory. This is the purpose of a pilot.
+- The cost shown is an API price. The demo runs on a subscription. In production, each firm would use its own model in its own environment.
+- Questions on three or four countries remain the weak point (14 out of 24 in v10): Relais now answers them country by country, and leaves open, with its expert, a country it is not sure about.
+- The measure of what goes to the provider is a lower bound for the agents, and applies to a consumer subscription. In production, the model would run in the KPMG environment (Azure OpenAI or Claude in Microsoft Foundry), under an enterprise contract.

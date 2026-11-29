@@ -1,86 +1,88 @@
 # Relais
 
-**Relais** est une proposition de solution interne pour le réseau KPMG. Un fiscaliste ou un juriste pose une question. Relais retrouve le mémo qu'une autre firme KPMG a déjà écrit sur ce sujet et cite ses passages mot pour mot. Le demandeur paie par refacturation interne à la firme de l'auteur, qui reste propriétaire du mémo. Quand aucun mémo ne répond, Relais propose l'expert qui connaît le sujet.
+**Relais** is a proposed internal solution for the KPMG network. A tax adviser or lawyer asks a question. Relais finds the memo that another KPMG firm has already written on the subject and quotes its passages word for word. The requester pays by internal recharge to the author's firm, which keeps ownership of the memo. When no memo answers the question, Relais suggests the expert who knows the subject.
 
-Ce dépôt contient **l'app Mac** (code source et version prête à installer) et la **documentation** pour comprendre le projet, l'essayer et le présenter.
+This repository contains **the Mac app** (source code and a ready-to-install build) and the **documentation** to understand the project, try it and present it.
 
-> Toutes les données de la démo sont fictives : les 990 mémos, les auteurs et les dossiers ont été générés pour le test. Aucune donnée de KPMG n'est utilisée.
+> All demo data is fictional: the 990 memos, the authors and the matters were generated for testing. No KPMG data is used.
 >
-> **Version de travail.** Les slides et la mise en page seront refaites ; l'architecture et le fonctionnement restent les mêmes. App Mac uniquement (macOS 26 ou plus récent). L'app et les réponses sont en anglais ; la documentation reste en français.
+> **Work in progress.** Mac app only (macOS 26 or later). The app, the answers and the documentation are in English.
 
-![Le rapport avant paiement](docs/img/rapport.png)
+![The report before payment](docs/img/report.png)
 
-## En 30 secondes
+## In 30 seconds
 
-1. Vous posez une question : *« Notre client vend des abonnements SaaS à des entreprises en Inde et en Allemagne : quelle TVA, et qui la paie ? »*
-2. Relais interroge les mémos des firmes concernées (ici KPMG Inde et KPMG Allemagne).
-3. **Avant de payer**, vous voyez ce qui a été trouvé : quel mémo, quel auteur, si la situation est proche ou exacte, et un score de confiance calculé par le code. Vous ne voyez pas encore la réponse.
-4. Vous choisissez les rapports par pays (500 € par pays dans la démo, refacturés en interne avec un code dossier).
-5. Vous recevez la réponse. Chaque phrase s'appuie sur un extrait exact du mémo. Un reçu signé l'accompagne, et vous pouvez ouvrir le mémo complet.
+1. You ask a question: *"Our client sells SaaS into India and Germany: which GST or VAT applies?"*
+2. Relais searches the memos of the countries concerned (here KPMG India and KPMG Germany).
+3. **Before you pay**, you see what was found: which memo, which author, whether the situation is close or exact, and a confidence score calculated by the code. You do not see the answer yet.
+4. You choose the country reports (€500 per country in the demo, recharged internally with a matter code).
+5. You receive the answer. Every sentence rests on an exact extract from the memo. A signed receipt comes with it, and you can open the full memo.
 
-Une question sur plusieurs pays reçoit une réponse pays par pays. Un pays qu'aucun mémo utilisable ne couvre n'est ni répondu ni facturé : l'app l'indique, avec son expert.
+A question on several countries gets an answer country by country. A country that no usable memo covers is neither answered nor charged: the app says so, and shows its expert.
 
-Si aucun mémo ne répond, Relais ne devine pas : il vous propose l'auteur le plus proche (contact gratuit, puis devis d'expert).
+If no memo answers, Relais does not guess: it suggests the closest author (free contact, then an expert quote).
 
-## Essayer l'app
+![The answer, quoted word for word](docs/img/answer.png)
 
-Il faut un Mac sous **macOS 26 (Tahoe)** ou plus récent, avec une puce Apple ou Intel.
+## Try the app
 
-**1. Installer.** Collez cette commande dans le Terminal :
+You need a Mac running **macOS 26 (Tahoe)** or later, with an Apple or Intel chip.
+
+**1. Install.** Paste this command into Terminal:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ncoprod/relais-kpmg/main/install.sh | sh
 ```
 
-Elle télécharge la dernière version et la place dans Applications. Vous pouvez aussi passer par la [page des versions](https://github.com/ncoprod/relais-kpmg/releases) : décompressez `Relais.zip`, glissez l'app dans Applications, puis ouvrez-la par clic droit › Ouvrir. L'app n'est pas signée avec un certificat de développeur Apple, et macOS demande cette confirmation une fois.
+It downloads the latest version and puts it in Applications. You can also use the [releases page](https://github.com/ncoprod/relais-kpmg/releases): unzip `Relais.zip`, drag the app into Applications, then open it with right-click › Open. The app is not signed with an Apple developer certificate, and macOS asks for this confirmation once.
 
-**2. Rejoindre le réseau de test.** Au premier lancement, une fenêtre demande votre **code d'invitation** : collez celui que l'équipe vous a envoyé (une ligne qui commence par `relais1.`), c'est tout. Gardez-le pour vous : il ne doit pas être publié.
+**2. Join the test network.** On first launch, a window asks for your **invitation code**: paste the one the team sent you (a line that starts with `relais1.`), and that is all. Keep it to yourself: it must not be published.
 
-**3. Connecter votre propre abonnement.** Le modèle tourne toujours sur **votre** abonnement, jamais sur celui de quelqu'un d'autre. Vous avez deux choix :
+**3. Connect your own subscription.** The model always runs on **your** subscription, never on someone else's. You have two choices:
 
-- **Claude** (Pro ou Max) : installez Claude Code, lancez `claude setup-token` dans le Terminal, puis collez le jeton dans Relais (Settings › Model). Le jeton reste dans le trousseau de votre Mac.
-- **ChatGPT / Codex** (Plus ou Pro) : installez Codex (`npm i -g @openai/codex`) et lancez `codex login`. Relais utilise cette connexion, et n'envoie que le jeton d'accès, jamais le jeton de renouvellement.
+- **Claude** (Pro or Max): install Claude Code, run `claude setup-token` in Terminal, then paste the token into Relais (Settings › Model). The token stays in your Mac's keychain.
+- **ChatGPT / Codex** (Plus or Pro): install Codex (`npm i -g @openai/codex`) and run `codex login`. Relais uses this login, and sends only the access token, never the refresh token.
 
-Sans abonnement connecté, l'app refuse de lancer une question. Le détail est dans [docs/securite.md](docs/securite.md#votre-abonnement-au-modèle).
+Without a connected subscription, the app refuses to run a question. The details are in [docs/security.md](docs/security.md#your-model-subscription).
 
-**4. Poser une question.** Quelques questions qui marchent bien sur les mémos de démonstration :
+**4. Ask a question.** A few questions that work well on the demo memos:
 
-- *Notre client vend des abonnements SaaS depuis l'étranger à des entreprises en Inde et en Allemagne : quelle GST ou TVA s'applique et qui la paie ?*
-- *Prix de transfert : comment rémunérer un centre de services IT captif en Inde ?*
-- *Facturation électronique en Italie : quelles obligations pour un fournisseur étranger ?*
+- *Our client sells SaaS subscriptions from abroad to companies in India and Germany: which GST or VAT applies and who pays it?*
+- *Transfer pricing: how should a captive IT services centre in India be remunerated?*
+- *E-invoicing in Italy: what obligations apply to a foreign supplier?*
 
-Les paiements sont fictifs : aucun argent ne circule sur le réseau de test.
+Payments are fictional: no money moves on the test network.
 
-## La documentation
+## Documentation
 
-| Document | Pour qui |
+| Document | For whom |
 |---|---|
-| [Mémo de présentation (PDF)](docs/Relais-memo.pdf) | Tout comprendre en 10 minutes, benchmarks compris |
-| [Slides (PDF)](docs/Relais-slides.pdf) | La présentation, version provisoire : elle sera refaite |
-| [Comment ça marche](docs/comment-ca-marche.md) | Le parcours complet et ce qui se passe sur le réseau |
-| [Benchmarks](docs/benchmarks.md) | Comment on mesure la qualité, et les résultats |
-| [Sécurité et confidentialité](docs/securite.md) | Qui voit quoi, ce qui est vérifié par le code |
-| [Questions probables](docs/questions-reponses.md) | Les réponses courtes pour le jury |
+| [Presentation memo (PDF)](docs/Relais-memo.pdf) | Understand everything in 10 minutes, benchmarks included |
+| [Slides (PDF)](docs/Relais-slides.pdf) | The presentation, with the benchmark figures |
+| [How it works](docs/how-it-works.md) | The full journey and what happens on the network |
+| [Benchmarks](docs/benchmarks.md) | How quality is measured, and the results |
+| [Security and privacy](docs/security.md) | Who sees what, and what the code checks |
+| [Likely questions](docs/faq.md) | Short answers for the jury |
 
-## Le code de l'app
+## The app code
 
-L'app est en Swift et SwiftUI, native macOS. Elle ne prend aucune décision métier : elle affiche ce que le réseau renvoie, et vérifie elle-même le reçu signé de chaque réponse. Le dossier [app/](app) contient tout :
+The app is written in Swift and SwiftUI, native to macOS. It makes no business decisions: it displays what the network returns, and checks the signed receipt of each answer itself. The [app/](app) folder contains everything:
 
 ```bash
 cd app
-swift test               # les tests
-sh scripts/bundle.sh     # construit build/Relais.app (Xcode 26 requis)
+swift test               # the tests
+sh scripts/bundle.sh     # builds build/Relais.app (Xcode 26 required)
 ```
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| `API.swift`, `Models.swift` | Les appels au réseau et les réponses |
-| `AppModel.swift` | L'état de l'app : conversations, questions, paiements |
-| `ChatView.swift`, `AnswerView.swift` | La conversation, le rapport avant paiement, la réponse pays par pays et le reçu |
-| `ReceiptCheck.swift` | La vérification du reçu sur le Mac : signature Ed25519 sur la clé épinglée, empreinte de ce qui est affiché |
-| `Panels.swift` | Les réglages et l'espace auteur (« My memos ») |
-| `TeamAccess.swift`, `TeamViews.swift` | L'invitation et votre abonnement, scellé sur le Mac |
-| `ReportPDF.swift` | Le rapport PDF (filigrané, copie désactivée) |
-| `Design.swift`, `Brand.swift` | La charte Relais : couleurs, typographies, logo |
+| `API.swift`, `Models.swift` | Network calls and responses |
+| `AppModel.swift` | App state: conversations, questions, payments |
+| `ChatView.swift`, `AnswerView.swift` | The conversation, the report before payment, the country-by-country answer and the receipt |
+| `ReceiptCheck.swift` | Receipt verification on the Mac: Ed25519 signature against the pinned key, fingerprint of what is displayed |
+| `Panels.swift` | Settings and the author space ("My memos") |
+| `TeamAccess.swift`, `TeamViews.swift` | The invitation and your subscription, sealed on the Mac |
+| `ReportPDF.swift` | The PDF report (watermarked, copying disabled) |
+| `Design.swift`, `Brand.swift` | The Relais identity: colours, typefaces, logo |
 
-Les polices Funnel Display, Funnel Sans et Martian Mono sont sous licence SIL Open Font License (fichiers dans `app/Resources/Fonts`).
+The Funnel Display, Funnel Sans and Martian Mono fonts are licensed under the SIL Open Font License (files in `app/Resources/Fonts`).
