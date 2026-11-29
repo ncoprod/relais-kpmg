@@ -66,5 +66,5 @@ Contacter un auteur est toujours gratuit. Un rapport payé peut être contesté 
 - Le client Windows (l'app Mac suit le même contrat d'API).
 - Brancher Entra ID et le paiement interne réel (codes dossier, refacturation).
 - Un modèle hébergé dans l'environnement KPMG, sans abonnement individuel.
-- Les questions sur trois pays et plus : c'est aujourd'hui le point faible mesuré. Relais y est trop prudent et renvoie trop souvent vers un expert.
+- Les questions sur trois ou quatre pays : Relais y répond pays par pays, mais laisse encore parfois un pays ouvert par prudence. C'est le point faible mesuré.
 - Un pilote sur deux ou trois firmes volontaires, avec leurs vrais mémos.
