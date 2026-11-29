@@ -1,0 +1,20 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  app:
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests
+        run: swift test
+      - name: App bundle
+        run: sh scripts/bundle.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Relais.app
+          path: app/build/Relais.app
