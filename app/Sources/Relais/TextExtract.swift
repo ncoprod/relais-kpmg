@@ -4,11 +4,11 @@ import PDFKit
 /// Text of a dropped memo, read on this Mac. Only the text is sent to the server, never the file.
 enum TextExtract {
     struct Unsupported: LocalizedError {
-        var errorDescription: String? { "Format non pris en charge (PDF, Word, Markdown, texte)." }
+        var errorDescription: String? { "Unsupported format (PDF, Word, Markdown, plain text)." }
     }
 
     struct Empty: LocalizedError {
-        var errorDescription: String? { "Ce fichier ne contient pas de texte lisible (PDF scanné ?)." }
+        var errorDescription: String? { "This file contains no readable text (scanned PDF?)." }
     }
 
     static let maxCharacters = 120_000

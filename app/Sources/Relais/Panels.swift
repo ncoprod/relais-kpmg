@@ -18,7 +18,7 @@ struct MemoSheet: View {
                     } else if let failure {
                         Text(failure).font(RelaisType.body).foregroundStyle(RelaisColor.danger)
                     } else {
-                        SweepText(text: "Ouverture du mémo")
+                        SweepText(text: "Opening memo")
                     }
                 }
                 .padding(28)
@@ -27,7 +27,7 @@ struct MemoSheet: View {
             Hairline(color: RelaisColor.hairlineSoft)
             HStack {
                 Spacer()
-                Button("Fermer") { dismiss() }.buttonStyle(InkButtonStyle(compact: true)).keyboardShortcut(.cancelAction)
+                Button("Close") { dismiss() }.buttonStyle(InkButtonStyle(compact: true)).keyboardShortcut(.cancelAction)
             }
             .padding(16)
         }
@@ -44,15 +44,15 @@ struct MemoSheet: View {
     @ViewBuilder private func content(_ m: Memo) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(m.id).font(RelaisType.mono).foregroundStyle(RelaisColor.caption).padding(.bottom, 4)
-            Text(m.question ?? "Mémo \(m.id)").font(RelaisType.head(18, .semibold))
+            Text(m.question ?? "Memo \(m.id)").font(RelaisType.head(18, .semibold))
                 .foregroundStyle(RelaisColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 6)
             Text("\(m.author.name), \(m.author.service.map { "\($0), " } ?? "")\(m.firm.name)")
                 .font(RelaisType.small).foregroundStyle(RelaisColor.inkSecondary)
-            Text("Rédigé le \(Format.day(m.date)), valable jusqu'au \(Format.day(m.validUntil))")
+            Text("Written \(Format.day(m.date)), valid until \(Format.day(m.validUntil))")
                 .font(RelaisType.caption).foregroundStyle(RelaisColor.inkSecondary)
-            Text("Droit de \(m.jurisdictions.map(Format.country).joined(separator: ", "))")
+            Text("Applicable law: \(m.jurisdictions.map(Format.country).joined(separator: ", "))")
                 .font(RelaisType.caption).foregroundStyle(RelaisColor.inkSecondary)
         }
         if let passages = m.passages, !passages.isEmpty {
@@ -70,10 +70,10 @@ struct MemoSheet: View {
                 }
             }
         } else if m.mode != "auto" {
-            Text("L'auteur réserve ce mémo à la mise en relation. Son contenu ne quitte pas sa firme.")
+            Text("The author has made this memo contact only. Its content never leaves their firm.")
                 .font(RelaisType.body).foregroundStyle(RelaisColor.ink)
         } else {
-            Text("Le mémo complet s'ouvre une fois la réponse affichée. Ses extraits cités sont alors visibles dans la réponse.")
+            Text("The full memo opens once the answer is shown. Its cited passages then appear in the answer.")
                 .font(RelaisType.body).foregroundStyle(RelaisColor.ink)
         }
     }
@@ -90,8 +90,8 @@ struct AuditSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Journal d'audit").font(RelaisType.title).foregroundStyle(RelaisColor.ink).padding([.horizontal, .top], 24)
-            Text("Chaque ligne porte l'empreinte de la précédente. Une ligne modifiée casse toute la suite.")
+            Text("Audit log").font(RelaisType.title).foregroundStyle(RelaisColor.ink).padding([.horizontal, .top], 24)
+            Text("Each entry carries the hash of the previous one. Altering any entry breaks the rest of the chain.")
                 .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
                 .padding(.horizontal, 24).padding(.top, 4).padding(.bottom, 12)
             ScrollView {
@@ -121,7 +121,7 @@ struct AuditSheet: View {
             Hairline(color: RelaisColor.hairlineSoft)
             HStack {
                 Spacer()
-                Button("Fermer") { dismiss() }.buttonStyle(InkButtonStyle(compact: true)).keyboardShortcut(.cancelAction)
+                Button("Close") { dismiss() }.buttonStyle(InkButtonStyle(compact: true)).keyboardShortcut(.cancelAction)
             }
             .padding(16)
         }
@@ -134,11 +134,11 @@ struct AuditSheet: View {
 
     private func label(_ kind: String) -> String {
         [
-            "ask": "Question reçue", "rewrite": "Mots-clés", "search": "Recherche", "agent_step": "Étape de l'agent",
-            "gates": "Contrôle des citations", "offer_n1": "Réponse proposée", "route_n2": "Orientation vers un expert",
-            "validated": "Réponse validée", "payment": "Refacturation", "n2_request": "Demande d'expert",
-            "memo_contributed": "Mémo proposé", "answer_withheld": "Réponse gardée jusqu'à validation",
-            "refund": "Refacturation annulée", "notify_author": "Auteur informé", "model_call": "Appel au modèle",
+            "ask": "Question received", "rewrite": "Keywords", "search": "Search", "agent_step": "Agent step",
+            "gates": "Citation check", "offer_n1": "Answer offered", "route_n2": "Referred to an expert",
+            "validated": "Answer validated", "payment": "Internal recharge", "n2_request": "Expert request",
+            "memo_contributed": "Memo submitted", "answer_withheld": "Answer held until validation",
+            "refund": "Recharge refunded", "notify_author": "Author notified", "model_call": "Model call",
         ][kind] ?? kind
     }
 
@@ -162,26 +162,26 @@ struct ContributeSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Proposer un mémo").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
-                Text("\(draft.filename), \(draft.text.count.formatted(.number.locale(Format.fr))) caractères")
+                Text("Submit a memo").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
+                Text("\(draft.filename), \(draft.text.count.formatted(.number.locale(Locale(identifier: "en_GB")))) characters")
                     .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
             }
             Form {
-                Picker("Usage", selection: $mode) {
-                    Text("Réponse automatique").tag("auto")
-                    Text("Mise en relation seule").tag("contact_only")
+                Picker("Use", selection: $mode) {
+                    Text("Automatic answer").tag("auto")
+                    Text("Contact only").tag("contact_only")
                 }
                 .pickerStyle(.radioGroup)
-                DatePicker("Valable jusqu'au", selection: $validUntil, in: Date.now..., displayedComponents: .date)
-                TextField("Votre service", text: $service, prompt: Text("Fiscalité indirecte"))
-                LabeledContent("Auteur", value: "\(model.authorName), \(Format.firm(model.firmIso))")
+                DatePicker("Valid until", selection: $validUntil, in: Date.now..., displayedComponents: .date)
+                TextField("Your department", text: $service, prompt: Text("Indirect tax"))
+                LabeledContent("Author", value: "\(model.authorName), \(Format.firm(model.firmIso))")
             }
             .formStyle(.grouped)
             .scrollContentBackground(.hidden)
             .scrollDisabled(true)
             Text(mode == "auto"
-                 ? "Relais extrait les passages mot pour mot. Une réponse ne pourra citer que ces passages, et chaque usage est refacturé à votre firme."
-                 : "Le contenu reste chez vous. Relais montre seulement que vous avez traité le sujet et vous met en relation.")
+                 ? "Relais extracts the passages verbatim. An answer can cite only these passages, and your firm receives an internal recharge for each use."
+                 : "The content stays with you. Relais only shows that you have handled the topic and puts people in touch with you.")
                 .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
                 .fixedSize(horizontal: false, vertical: true)
             if let failure {
@@ -189,10 +189,10 @@ struct ContributeSheet: View {
             }
             HStack {
                 Spacer()
-                Button("Annuler") { model.draft = nil; dismiss() }
+                Button("Cancel") { model.draft = nil; dismiss() }
                     .buttonStyle(QuietButtonStyle())
                     .keyboardShortcut(.cancelAction)
-                Button(sending ? "Publication" : "Publier le mémo") {
+                Button(sending ? "Publishing…" : "Publish memo") {
                     Task {
                         sending = true
                         failure = await model.publish(draft, mode: mode, validUntil: validUntil, service: service)
@@ -223,21 +223,21 @@ struct DashboardView: View {
                 if let d = data {
                     VStack(alignment: .leading, spacing: 4) {
                         if d.memos.isEmpty {
-                            Text("Vous n'avez pas encore de mémo publié.")
+                            Text("You have not published any memos yet.")
                                 .font(RelaisType.head(22, .semibold)).foregroundStyle(RelaisColor.ink)
                         } else if d.paidAtEngine == true && d.earningsEur == 0 {
                             // the network's engine sells automatic answers: this node does not know what they paid
-                            Text(Format.count(d.memos.count, "mémo publié", "mémos publiés"))
+                            Text(Self.count(d.memos.count, "published memo", "published memos"))
                                 .font(RelaisType.head(22, .semibold)).foregroundStyle(RelaisColor.ink)
                         } else {
-                            Text("\(Format.euros(d.earningsEur)) reversés à votre firme")
+                            Text("\(Format.euros(d.earningsEur)) paid to your firm")
                                 .font(RelaisType.head(22, .semibold)).foregroundStyle(RelaisColor.ink)
                         }
                         if !d.memos.isEmpty {
                             Text(summary(d)).font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
                         }
                         if model.invitation != nil {
-                            Text("Connecté en tant que \(d.authorId)")
+                            Text("Signed in as \(d.authorId)")
                                 .font(RelaisType.caption).foregroundStyle(RelaisColor.caption)
                         }
                     }
@@ -246,7 +246,7 @@ struct DashboardView: View {
                     ForEach(d.memos) { m in
                         VStack(alignment: .leading, spacing: 3) {
                             Text(m.question ?? m.id).font(RelaisType.label).foregroundStyle(RelaisColor.ink)
-                            Text("\(Format.day(m.date)), \(m.isContactOnly ? "mise en relation seule" : "réponse automatique")")
+                            Text("\(Format.day(m.date)), \(m.isContactOnly ? "contact only" : "automatic answer")")
                                 .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
                         }
                         .padding(.vertical, 4)
@@ -254,14 +254,14 @@ struct DashboardView: View {
                 } else if let failure {
                     Text(failure).foregroundStyle(RelaisColor.danger)
                 } else {
-                    SweepText(text: "Chargement")
+                    SweepText(text: "Loading")
                 }
             }
             .padding(28)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .background(RelaisColor.canvas)
-        .navigationTitle("Mes mémos")
+        .navigationTitle("My memos")
         .task(id: model.authorId) {
             do {
                 data = try await model.api.dashboard(model.authorId)
@@ -273,18 +273,23 @@ struct DashboardView: View {
     /// On the network the author is the signed-in user (the bridge ignores the id); with the network's engine, the
     /// author's firm's node counts the questions it released their memos for, not the answers paid at the engine.
     private func summary(_ d: AuthorDashboard) -> String {
-        var parts = [Format.count(d.memos.count, "mémo publié", "mémos publiés")]
+        var parts = [Self.count(d.memos.count, "published memo", "published memos")]
         if d.paidAtEngine == true {
-            parts.append("\(d.memos.count > 1 ? "lus" : "lu") par le moteur pour \(Format.count(d.released ?? 0, "question"))")
+            parts.append("read by the engine for \(Self.count(d.released ?? 0, "question", "questions"))")
         } else {
-            parts.append(Format.count(d.uses, "réponse les a cités", "réponses les ont cités"))
+            parts.append("cited in \(Self.count(d.uses, "answer", "answers"))")
         }
-        parts.append(Format.count(d.expertRequests, "demande d'expert", "demandes d'expert"))
+        parts.append(Self.count(d.expertRequests, "expert request", "expert requests"))
         var out = parts.joined(separator: ", ")
         if d.paidAtEngine == true {
-            out += ". Les paiements des réponses automatiques sont tenus par le moteur du réseau, pas par le nœud de votre firme."
+            out += ". Payments for automatic answers are recorded by the network's engine, not by your firm's node."
         }
         return out
+    }
+
+    /// English plural: "1 memo", "0 memos", "3 memos".
+    private static func count(_ n: Int, _ singular: String, _ plural: String) -> String {
+        "\(n.formatted(.number.locale(Locale(identifier: "en_GB")))) \(n == 1 ? singular : plural)"
     }
 }
 
@@ -296,32 +301,32 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var model = model
         Form {
-            Section("Apparence") {
-                Picker("Thème", selection: $model.appearance) {
-                    Text("Sombre").tag("dark")
-                    Text("Clair").tag("light")
-                    Text("Système").tag("system")
+            Section("Appearance") {
+                Picker("Theme", selection: $model.appearance) {
+                    Text("Dark").tag("dark")
+                    Text("Light").tag("light")
+                    Text("System").tag("system")
                 }
                 .pickerStyle(.segmented)
             }
             InvitationSection()
             if model.invitation != nil { SubscriptionSection() }
-            Section(model.invitation == nil ? "Serveur" : "Serveur local (hors réseau de test)") {
-                TextField("Adresse", text: $model.serverURL)
-                LabeledContent("État") {
+            Section(model.invitation == nil ? "Server" : "Local server (outside the test network)") {
+                TextField("Address", text: $model.serverURL)
+                LabeledContent("Status") {
                     if let h = model.health {
-                        Text("Connecté, \(h.memos.formatted(.number.locale(Format.fr))) mémos")
+                        Text("Connected, \(h.memos.formatted(.number.locale(Locale(identifier: "en_GB")))) memos")
                     } else {
-                        Text(model.serverDown ? "Injoignable" : "Vérification")
+                        Text(model.serverDown ? "Unreachable" : "Checking…")
                     }
                 }
-                Button("Vérifier") { Task { await model.refreshHealth() } }
+                Button("Check") { Task { await model.refreshHealth() } }
             }
-            Section("Vous") {
-                TextField("Identifiant", text: $model.requesterId)
-                TextField("Nom", text: $model.authorName)
-                TextField("Identifiant d'auteur", text: $model.authorId)
-                Picker("Firme", selection: $model.firmIso) {
+            Section("You") {
+                TextField("User ID", text: $model.requesterId)
+                TextField("Name", text: $model.authorName)
+                TextField("Author ID", text: $model.authorId)
+                Picker("Firm", selection: $model.firmIso) {
                     ForEach(model.countries) { Text($0.label).tag($0.iso) }
                 }
             }

@@ -327,57 +327,51 @@ struct FieldBox<Content: View>: View {
 // MARK: Formatting
 
 enum Format {
-    static let fr = Locale(identifier: "fr_FR")
+    static let locale = Locale(identifier: "en_GB")
+    /// Kept under its old name for callers; now English (en_GB).
+    static let fr = locale
 
+    /// 3000 -> "€3,000"
     static func euros(_ value: Double) -> String {
-        value.formatted(.currency(code: "EUR").locale(fr).precision(.fractionLength(0)))
+        value.formatted(.currency(code: "EUR").locale(locale).precision(.fractionLength(0)))
     }
 
-    /// "2026-03-12" -> "12 mars 2026"
+    /// "2026-03-12" -> "12 March 2026"
     static func day(_ iso: String?) -> String {
         guard let iso, let d = try? Date(iso + "T12:00:00Z", strategy: .iso8601) else { return iso ?? "" }
-        return d.formatted(.dateTime.day().month(.wide).year().locale(fr))
+        return d.formatted(.dateTime.day().month(.wide).year().locale(locale))
     }
 
-    /// "2026-01-13" -> "janvier 2026"
+    /// "2026-01-13" -> "January 2026"
     static func month(_ iso: String?) -> String {
         guard let iso, let d = try? Date(iso + "T12:00:00Z", strategy: .iso8601) else { return iso ?? "" }
-        return d.formatted(.dateTime.month(.wide).year().locale(fr))
+        return d.formatted(.dateTime.month(.wide).year().locale(locale))
     }
 
-    /// "DE" -> "KPMG Allemagne"; also accepts a ledger payee "firm:DE".
-    /// `defaults write com.relais.mac neutralFirms -bool true` shows "Firme Inde" instead of the network's name
+    /// "DE" -> "KPMG Germany"; also accepts a ledger payee "firm:DE".
+    /// `defaults write com.relais.mac neutralFirms -bool true` shows "Firm India" instead of the network's name
     /// (screens for the brand and the ad, which carry no third-party brand).
     static func firm(_ iso: String) -> String {
         let name = country(iso.hasPrefix("firm:") ? String(iso.dropFirst(5)) : iso)
-        return UserDefaults.standard.bool(forKey: "neutralFirms") ? "Firme \(name)" : "KPMG \(name)"
+        return UserDefaults.standard.bool(forKey: "neutralFirms") ? "Firm \(name)" : "KPMG \(name)"
     }
-    static func country(_ iso: String) -> String { fr.localizedString(forRegionCode: iso) ?? iso }
+    static func country(_ iso: String) -> String { locale.localizedString(forRegionCode: iso) ?? iso }
 
-    /// "en Inde", "au Japon", "aux États-Unis", "à Singapour".
+    /// "in India", "in the United States", "in the Netherlands".
     static func inCountry(_ iso: String) -> String {
-        let name = country(iso)
-        let plural: Set = ["US", "NL", "AE", "PH", "KM", "SC", "MV", "MH", "SB"]
-        let at: Set = ["SG", "HK", "MO", "MC", "MT", "CY", "MU", "TW", "BH", "CU", "MG", "DJ"]
-        let masculine: Set = ["JP", "CA", "BR", "MX", "MA", "PT", "GB", "DK", "VN", "CL", "PE", "NG", "KE", "SN", "QA",
-                              "KW", "LB", "PK", "BD", "CM", "GA", "LU", "KZ", "VE", "CR", "PA", "PY", "GH", "MZ",
-                              "KH", "LA", "NP", "RW", "TD", "TG", "BJ", "NE", "ML", "MW", "ZW", "BW", "SV", "HN",
-                              "GT", "NI", "BF", "YE", "SD", "OM", "TM", "TJ", "KG", "LI", "CG", "BT", "MM"]
-        if plural.contains(iso) { return "aux \(name)" }
-        if at.contains(iso) { return "à \(name)" }
-        if masculine.contains(iso) { return "au \(name)" }
-        return "en \(name)"
+        let the: Set = ["US", "GB", "NL", "AE", "PH", "DO", "CF", "BS", "GM", "KM", "SC", "MV", "MH", "SB", "VA", "KY", "VG", "VI", "TC", "FO", "CK"]
+        return the.contains(iso) ? "in the \(country(iso))" : "in \(country(iso))"
     }
 
-    /// "1 phrase" / "3 phrases"
+    /// "1 memo" / "3 memos"
     static func count(_ n: Int, _ singular: String, _ plural: String? = nil) -> String {
-        "\(n) \(n > 1 ? plural ?? singular + "s" : singular)"
+        "\(n) \(n == 1 ? singular : plural ?? singular + "s")"
     }
 
-    /// French list: "a", "a et b", "a, b et c".
+    /// English list: "a", "a and b", "a, b and c".
     static func list(_ items: [String]) -> String {
         guard items.count > 1 else { return items.first ?? "" }
-        return items.dropLast().joined(separator: ", ") + " et " + items.last!
+        return items.dropLast().joined(separator: ", ") + " and " + items.last!
     }
 }
 

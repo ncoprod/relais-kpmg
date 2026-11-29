@@ -12,46 +12,46 @@ struct ExpertFollowUp: View {
 
     private var name: String {
         turn.memos.first { $0.authorId == turn.expert?.expertAuthorId }?.authorName
-            ?? turn.related.first { $0.authorId == turn.expert?.expertAuthorId }?.authorName ?? "L'expert"
+            ?? turn.related.first { $0.authorId == turn.expert?.expertAuthorId }?.authorName ?? "The expert"
     }
     private var email: String? { turn.memos.first { $0.authorId == turn.expert?.expertAuthorId }?.authorEmail }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let engaged = turn.engaged, let line = engaged.first {
-                Text("Devis accepté : \(Format.euros(line.amountEur)) refacturés à \(Format.firm(String(line.payee.dropFirst(5)))), sur le dossier \(turn.matter ?? "").")
+                Text("Quote accepted: \(Format.euros(line.amountEur)) recharged to \(Format.firm(String(line.payee.dropFirst(5)))) on matter \(turn.matter ?? "").")
                     .font(RelaisType.body).foregroundStyle(RelaisColor.ink)
-                Text("\(name) vous recontacte. Relais garde la trace de l'engagement.")
+                Text("\(name) will get back to you. Relais keeps a record of the engagement.")
                     .font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
             } else if let q = turn.quote, q.accepted == true, let price = q.priceEur {
-                Text("\(name) propose \(Format.euros(price)).")
+                Text("\(name) quotes \(Format.euros(price)).")
                     .font(RelaisType.title).foregroundStyle(RelaisColor.ink)
                 if let m = q.message, !m.isEmpty {
-                    Text("« \(m) »").font(RelaisType.body).foregroundStyle(RelaisColor.inkSecondary)
+                    Text("“\(m)”").font(RelaisType.body).foregroundStyle(RelaisColor.inkSecondary)
                 }
                 HStack(spacing: 8) {
-                    TextField("Dossier", text: $matter)
+                    TextField("Matter code", text: $matter)
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 140)
                         .onAppear { if matter.isEmpty { matter = model.lastMatter } }
-                    Button("Accepter le devis — \(Format.euros(price))") { confirm = true }
+                    Button("Accept quote — \(Format.euros(price))") { confirm = true }
                         .buttonStyle(InkButtonStyle())
                         .disabled(matter.trimmingCharacters(in: .whitespaces).isEmpty || model.busyTurn == turn.id)
                 }
-                .confirmationDialog("Accepter le devis de \(name) ?", isPresented: $confirm) {
-                    Button("Accepter — \(Format.euros(price))") { Task { await model.engage(turn, matter: matter) } }
+                .confirmationDialog("Accept \(name)'s quote?", isPresented: $confirm) {
+                    Button("Accept — \(Format.euros(price))") { Task { await model.engage(turn, matter: matter) } }
                 } message: {
-                    Text("\(Format.euros(price)) refacturés à sa firme sur le dossier \(matter).")
+                    Text("\(Format.euros(price)) recharged to their firm on matter \(matter).")
                 }
             } else if let q = turn.quote, q.accepted == false {
-                Text("\(name) ne peut pas prendre cette question." + ((q.message ?? "").isEmpty ? "" : " « \(q.message!) »"))
+                Text("\(name) can't take this question." + ((q.message ?? "").isEmpty ? "" : " “\(q.message!)”"))
                     .font(RelaisType.body).foregroundStyle(RelaisColor.inkSecondary)
             } else {
-                Text("Question envoyée à \(name). En attente de son devis ; rien n'est facturé avant votre accord.")
+                Text("Question sent to \(name). Awaiting their quote; nothing is charged without your approval.")
                     .font(RelaisType.small).foregroundStyle(RelaisColor.inkSecondary)
             }
-            if let email, turn.engaged == nil, let url = mailto(email, subject: "Relais : \(turn.question)") {
-                Link("Écrire à \(email)", destination: url).font(RelaisType.small)
+            if let email, turn.engaged == nil, let url = mailto(email, subject: "Relais: \(turn.question)") {
+                Link("Email \(email)", destination: url).font(RelaisType.small)
             }
         }
         .task(id: turn.expert?.requestId) {
@@ -80,23 +80,23 @@ struct ContestFollowUp: View {
         VStack(alignment: .leading, spacing: 8) {
             if let d = turn.decision {
                 Text(d.accepted == true
-                     ? "Remboursé par \(d.reviewerName ?? "la firme de l'auteur")." : "Maintenu par \(d.reviewerName ?? "la firme de l'auteur").")
+                     ? "Refunded by \(d.reviewerName ?? "the author's firm")." : "Upheld by \(d.reviewerName ?? "the author's firm").")
                     .font(RelaisType.caption).foregroundStyle(RelaisColor.ink)
                 if let n = d.note, !n.isEmpty {
-                    Text("« \(n) »").font(RelaisType.caption).foregroundStyle(RelaisColor.inkSecondary)
+                    Text("“\(n)”").font(RelaisType.caption).foregroundStyle(RelaisColor.inkSecondary)
                 }
             } else if refused && turn.appealed != true {
                 if appealing {
-                    TextField("Pourquoi la décision vous semble à revoir", text: $detail, axis: .vertical)
+                    TextField("Why the decision should be reviewed", text: $detail, axis: .vertical)
                         .textFieldStyle(.roundedBorder).lineLimit(2...4)
                     HStack {
-                        Button("Envoyer l'appel") { Task { await model.appeal(turn, detail: detail) } }
+                        Button("Send appeal") { Task { await model.appeal(turn, detail: detail) } }
                             .buttonStyle(InkButtonStyle(compact: true))
                             .disabled(model.busyTurn == turn.id)
-                        Button("Annuler") { appealing = false }.buttonStyle(QuietButtonStyle(compact: true))
+                        Button("Cancel") { appealing = false }.buttonStyle(QuietButtonStyle(compact: true))
                     }
                 } else {
-                    Button("Faire appel auprès de la firme de l'auteur") { appealing = true }
+                    Button("Appeal to the author's firm") { appealing = true }
                         .buttonStyle(LinkButtonStyle(font: RelaisType.caption, tone: RelaisColor.inkSecondary))
                 }
             }
@@ -123,20 +123,20 @@ struct ExpertInboxSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if !items.isEmpty {
-                Text("Questions reçues").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
+                Text("Incoming questions").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
                 ForEach(items) { item in
                     VStack(alignment: .leading, spacing: 8) {
                         Text(item.question).font(RelaisType.body).foregroundStyle(RelaisColor.ink)
-                        Text("Un collègue de \(Format.firm(item.requesterFirm)). Prix indicatif : \(Format.euros(item.suggestedPriceEur)).")
+                        Text("A colleague at \(Format.firm(item.requesterFirm)). Indicative price: \(Format.euros(item.suggestedPriceEur)).")
                             .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
-                        TextField("Votre message (créneau, délai…)", text: note(item.askId))
+                        TextField("Your message (availability, timing…)", text: note(item.askId))
                             .textFieldStyle(.roundedBorder)
                         HStack(spacing: 8) {
-                            TextField("Devis en €", text: price(item.askId))
+                            TextField("Quote in €", text: price(item.askId))
                                 .textFieldStyle(.roundedBorder).frame(width: 110)
-                            Button("Proposer ce devis") { Task { await reply(item, accept: true) } }
+                            Button("Send this quote") { Task { await reply(item, accept: true) } }
                                 .buttonStyle(InkButtonStyle(compact: true))
-                            Button("Décliner") { Task { await reply(item, accept: false) } }
+                            Button("Decline") { Task { await reply(item, accept: false) } }
                                 .buttonStyle(QuietButtonStyle(compact: true))
                         }
                     }
@@ -144,20 +144,20 @@ struct ExpertInboxSection: View {
                 }
             }
             if !contests.isEmpty {
-                Text("Contestations à trancher").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
+                Text("Disputes to decide").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
                 ForEach(contests) { c in
                     VStack(alignment: .leading, spacing: 8) {
                         Text(c.question).font(RelaisType.body).foregroundStyle(RelaisColor.ink)
                         ForEach(Array((c.contests ?? []).enumerated()), id: \.offset) { _, line in
-                            Text("Motif : \(ContestGround(rawValue: line.ground ?? "other")?.label ?? "autre")" + ((line.detail ?? "").isEmpty ? "" : ". « \(line.detail!) »"))
+                            Text("Ground: \(ContestGround(rawValue: line.ground ?? "other")?.label ?? "other")" + ((line.detail ?? "").isEmpty ? "" : ". “\(line.detail!)”"))
                                 .font(RelaisType.caption).foregroundStyle(RelaisColor.inkSecondary)
                         }
-                        if let a = c.appeal { Text("Appel : « \(a) »").font(RelaisType.caption).foregroundStyle(RelaisColor.inkSecondary) }
-                        TextField("Note pour le demandeur", text: note(c.askId)).textFieldStyle(.roundedBorder)
+                        if let a = c.appeal { Text("Appeal: “\(a)”").font(RelaisType.caption).foregroundStyle(RelaisColor.inkSecondary) }
+                        TextField("Note for the requester", text: note(c.askId)).textFieldStyle(.roundedBorder)
                         HStack(spacing: 8) {
-                            Button("Rembourser \(Format.euros(c.paidEur ?? 0))") { Task { await decide(c, accept: true) } }
+                            Button("Refund \(Format.euros(c.paidEur ?? 0))") { Task { await decide(c, accept: true) } }
                                 .buttonStyle(InkButtonStyle(compact: true))
-                            Button("Maintenir") { Task { await decide(c, accept: false) } }
+                            Button("Uphold") { Task { await decide(c, accept: false) } }
                                 .buttonStyle(QuietButtonStyle(compact: true))
                         }
                     }
@@ -195,7 +195,7 @@ struct ExpertInboxSection: View {
                                           priceEur: accept ? (price ?? item.suggestedPriceEur) : nil,
                                           message: notes[item.askId] ?? "")
             failure = nil
-            model.show(accept ? "Devis envoyé" : "Question déclinée")
+            model.show(accept ? "Quote sent" : "Question declined")
         } catch { failure = AppModel.french(error) }
         await load()
     }
@@ -204,7 +204,7 @@ struct ExpertInboxSection: View {
         do {
             _ = try await model.api.decide(c.askId, as: model.authorId, accept: accept, note: notes[c.askId] ?? "")
             failure = nil
-            model.show(accept ? "Remboursement décidé" : "Décision envoyée")
+            model.show(accept ? "Refund granted" : "Decision sent")
         } catch { failure = AppModel.french(error) }
         await load()
     }

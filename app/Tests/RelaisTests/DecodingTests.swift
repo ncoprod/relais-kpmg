@@ -61,7 +61,7 @@ private let decoder: JSONDecoder = {
     var turn = Turn(question: "Q", askedAt: .now, validation: v, matter: "2026-0142", validatedAt: .now)
     #expect(turn.answer?.first?.citations.first?.passageId == "p2")
     #expect(turn.paidEur == 500)
-    #expect(Billing.receipt(turn).hasSuffix("refacturés à KPMG Italie sur le dossier 2026-0142."))
+    #expect(Billing.receipt(turn).hasSuffix("recharged to KPMG Italy on matter 2026-0142."))
     #expect(Billing.canRefund(turn))
 
     let refund = """
@@ -92,14 +92,14 @@ private let decoder: JSONDecoder = {
     #expect(index.number(a) == 1 && index.number(b) == 2)
 }
 
-@Test func plainFrenchForReasonsAndFigures() {
-    #expect(humanReason("in-2026-002: contact only").contains("mise en relation"))
-    #expect(humanReason("de-2026-004: best match is expired").contains("expiré"))
-    #expect(Format.firm("DE") == "KPMG Allemagne")
-    #expect(Format.day("2026-03-12") == "12 mars 2026")
+@Test func plainEnglishForReasonsAndFigures() {
+    #expect(humanReason("in-2026-002: contact only").contains("introduction only"))
+    #expect(humanReason("de-2026-004: best match is expired").contains("expired"))
+    #expect(Format.firm("DE") == "KPMG Germany")
+    #expect(Format.day("2026-03-12") == "12 March 2026")
     #expect(Format.euros(3000).filter(\.isNumber) == "3000")
-    #expect(Format.firm("firm:IT") == "KPMG Italie")
-    #expect(Format.list(["a", "b", "c"]) == "a, b et c")
+    #expect(Format.firm("firm:IT") == "KPMG Italy")
+    #expect(Format.list(["a", "b", "c"]) == "a, b and c")
 }
 
 @Test func decodesTheExpertQuoteAndTheDecision() throws {

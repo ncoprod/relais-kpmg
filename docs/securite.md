@@ -27,7 +27,7 @@ Le modèle rédige. Le code décide de ce qui est montré :
   - L'âge du mémo.
   - La relecture par la firme de l'auteur.
 
-  Le détail s'affiche dans l'app sous « Comment ce score est calculé ». La même question sur les mêmes mémos donne le même score.
+  Le détail s'affiche dans l'app sous « How this score is calculated ». La même question sur les mêmes mémos donne le même score.
 - **Rien avant paiement.** Le rapport avant paiement ne contient ni réponse, ni citation, ni chiffre du mémo. C'est vérifié par un test automatique.
 
 ## Chiffrement et signatures
@@ -62,7 +62,7 @@ Sur le réseau de test, **chaque question tourne sur l'abonnement de la personne
 
 Comment c'est garanti :
 
-1. Dans l'app (Réglages › Modèle), vous connectez **votre** abonnement : un jeton Claude (`claude setup-token`) ou votre connexion Codex (`codex login`).
+1. Dans l'app (Settings › Model), vous connectez **votre** abonnement : un jeton Claude (`claude setup-token`) ou votre connexion Codex (`codex login`).
 2. À chaque question, l'app **scelle ce jeton sur votre Mac** pour le seul fournisseur de modèle du réseau, avec la même méthode que les questions. Le scellé est valable 15 minutes.
 3. Le scellé voyage à l'intérieur de la question chiffrée. Le serveur de votre place, le routeur et le moteur le transmettent **sans pouvoir l'ouvrir**.
 4. Le fournisseur de modèle l'ouvre et lance votre question **sur votre abonnement uniquement**. S'il ne s'ouvre pas, ou si votre abonnement est refusé (jeton expiré, quota atteint), la question s'arrête avec un message clair. Il n'y a **jamais de repli** sur un autre abonnement.
@@ -74,4 +74,4 @@ Ce qui est stocké :
 - **Pour Codex**, Relais relit la connexion de Codex à chaque question. Il n'envoie que le jeton d'accès : le jeton de renouvellement ne quitte jamais votre Mac, et votre connexion Codex n'est jamais modifiée.
 - **Sur le serveur, rien n'est gardé** une fois la question finie.
 
-Pour tout retirer : Réglages › Modèle › Supprimer le jeton, et Réglages › Réseau de test › Quitter.
+Pour tout retirer : Settings › Model › Remove token, et Settings › KPMG test network › Leave the test network.

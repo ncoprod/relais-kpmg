@@ -31,7 +31,7 @@ enum ReportPDF {
 
     /// "Relais-2026-0142-2026-11-29.pdf"
     static func filename(_ input: Input) -> String {
-        let matter = (input.matter ?? "dossier").replacingOccurrences(of: "/", with: "-")
+        let matter = (input.matter ?? "matter").replacingOccurrences(of: "/", with: "-")
         return "Relais-\(matter)-\(input.date.formatted(.iso8601.year().month().day())).pdf"
     }
 
@@ -48,19 +48,19 @@ enum ReportPDF {
         let layout = Layout()
         Body(input: input, fingerprint: print.hex, layout: layout).build()
 
-        let day = input.date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Format.fr))
-        let mark = [input.requester, input.firm, input.matter.map { "Dossier \($0)" }, day, "Confidentiel"]
+        let day = input.date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "en_GB")))
+        let mark = [input.requester, input.firm, input.matter.map { "Matter \($0)" }, day, "Confidential"]
             .compactMap { $0 }.joined(separator: " · ")
-        let keywords = ["Relais", input.matter.map { "dossier \($0)" }, "sha256:\(print.hex)",
-                        input.receipt?.keyId.map { "clé \($0)" }].compactMap { $0 }.joined(separator: "; ")
+        let keywords = ["Relais", input.matter.map { "matter \($0)" }, "sha256:\(print.hex)",
+                        input.receipt?.keyId.map { "key \($0)" }].compactMap { $0 }.joined(separator: "; ")
         // random owner password, 32 characters (the PDF limit): nobody can lift the copy restriction
         let password = String((0..<2).map { _ in UUID().uuidString }.joined().replacingOccurrences(of: "-", with: "").prefix(32))
         let info: [CFString: Any] = [
-            kCGPDFContextTitle: "Relais — Réponse à votre question",
+            kCGPDFContextTitle: "Relais — Answer to your question",
             kCGPDFContextAuthor: "\(input.requester), \(input.firm)",
             kCGPDFContextSubject: String(input.question.prefix(240)),
             kCGPDFContextKeywords: keywords,
-            kCGPDFContextCreator: "Relais pour macOS",
+            kCGPDFContextCreator: "Relais for macOS",
             kCGPDFContextOwnerPassword: password,
             kCGPDFContextAllowsCopying: kCFBooleanFalse as Any,
             kCGPDFContextAllowsPrinting: kCFBooleanTrue as Any,
@@ -107,10 +107,10 @@ enum ReportPDF {
         let y: CGFloat = 34
         ctx.setFillColor(Style.grey(0.85))
         ctx.fill(CGRect(x: Layout.margin, y: y + 14, width: Layout.page.width - 2 * Layout.margin, height: 0.5))
-        let left = CTLineCreateWithAttributedString(Style.run("Relais · Confidentiel", Style.font(7.5), Style.grey(0.45)))
+        let left = CTLineCreateWithAttributedString(Style.run("Relais · Confidential", Style.font(7.5), Style.grey(0.45)))
         ctx.textPosition = CGPoint(x: Layout.margin, y: y)
         CTLineDraw(left, ctx)
-        let rightText = "Empreinte \(fingerprint.prefix(16)) · page \(page)/\(total)"
+        let rightText = "Fingerprint \(fingerprint.prefix(16)) · page \(page)/\(total)"
         let right = CTLineCreateWithAttributedString(Style.run(rightText, Style.mono(7.5), Style.grey(0.45)))
         let w = CGFloat(CTLineGetTypographicBounds(right, nil, nil, nil))
         ctx.textPosition = CGPoint(x: Layout.page.width - Layout.margin - w, y: y)
@@ -315,20 +315,20 @@ private struct Body {
     private func header() {
         layout.text(Rich().add("RELAIS", Style.font(8, .semibold), Style.accent, tracking: 1.6).s)
         layout.space(4)
-        layout.text(Rich().add("Relais — Réponse à votre question", Style.font(21, .semibold)).s)
+        layout.text(Rich().add("Relais — Answer to your question", Style.font(21, .semibold)).s)
         layout.space(12)
         let tab = Style.paragraph(spacing: 3, line: 1.2, indent: 92, tab: 92)
         let meta = Rich()
         func row(_ k: String, _ v: String) {
             meta.add(k + "\t", Style.font(9), Style.tertiary, tab).add(v + "\n", Style.font(9.5, .medium), Style.ink, tab)
         }
-        row("Demandé par", "\(input.requester), \(input.firm)")
-        if let m = input.matter { row("Dossier", m) }
-        row("Date", input.date.formatted(.dateTime.day().month(.wide).year().locale(Format.fr)))
-        if let id = input.askId { row("Référence", id) }
+        row("Requested by", "\(input.requester), \(input.firm)")
+        if let m = input.matter { row("Matter code", m) }
+        row("Date", input.date.formatted(.dateTime.day().month(.wide).year().locale(Locale(identifier: "en_GB"))))
+        if let id = input.askId { row("Reference", id) }
         layout.text(meta.s)
         layout.space(18)
-        layout.text(Rich().add("Votre question", Style.font(9, .semibold), Style.tertiary).s)
+        layout.text(Rich().add("Your question", Style.font(9, .semibold), Style.tertiary).s)
         layout.space(4)
         layout.box(Rich().add(input.question, Style.font(10.5), Style.ink, Style.paragraph(line: 1.3)).s, padding: 12)
         layout.space(20)
@@ -338,7 +338,7 @@ private struct Body {
         let parts = brief.parts.filter { !($0.summary ?? "").isEmpty }
         guard !parts.isEmpty else { return }
         let tab = Style.paragraph(spacing: 8, line: 1.3, indent: 86, tab: 86)
-        let r = Rich().add("En bref\n", Style.font(9, .semibold), Style.tertiary, Style.paragraph(spacing: 8))
+        let r = Rich().add("In brief\n", Style.font(9, .semibold), Style.tertiary, Style.paragraph(spacing: 8))
         for (i, p) in parts.enumerated() {
             r.add(Format.country(p.country) + "\t", Style.font(9.5, .semibold), Style.accent, tab)
             r.add(p.summary! + (i < parts.count - 1 ? "\n" : ""), Style.font(11.5), Style.ink, tab)
@@ -362,13 +362,13 @@ private struct Body {
         for point in part.points ?? [] {
             let r = Rich()
             let translated = !(point.translation ?? "").isEmpty
-            r.add((translated ? point.translation! : "« \(point.quote) »") + "\n", Style.font(10.5), Style.ink,
+            r.add((translated ? point.translation! : "“\(point.quote)”") + "\n", Style.font(10.5), Style.ink,
                   Style.paragraph(spacing: 4, line: 1.3))
             if translated {
-                r.add("« \(point.quote) »\n", Style.italic(9), Style.tertiary, Style.paragraph(spacing: 4, line: 1.25))
+                r.add("“\(point.quote)”\n", Style.italic(9), Style.tertiary, Style.paragraph(spacing: 4, line: 1.25))
             }
             let n = index.entries.first { $0.citation.memoId == point.memoId && $0.citation.passageId == point.passageId }?.n
-            r.add((n.map { "[\($0)] " } ?? "") + "Mémo \(point.memoId) · \(passage(point.passageId))",
+            r.add((n.map { "[\($0)] " } ?? "") + "Memo \(point.memoId) · \(passage(point.passageId))",
                   Style.font(8), Style.accent, Style.paragraph(line: 1.2))
             layout.keep(40)
             layout.text(r.s, indent: 12, rule: Style.boxLine)
@@ -376,7 +376,7 @@ private struct Body {
         }
         let refs = (part.memos ?? []).compactMap { id in input.memos.first { $0.id == id } }
         if !refs.isEmpty {
-            layout.text(Rich().add(refs.map { "D'après le mémo \($0.id) · \($0.authorName), \(Format.firm($0.firmIso)), \(Format.month($0.date))" }
+            layout.text(Rich().add(refs.map { "Source: memo \($0.id) · \($0.authorName), \(Format.firm($0.firmIso)), \(Format.month($0.date))" }
                 .joined(separator: "\n"), Style.font(8), Style.tertiary, Style.paragraph(line: 1.3)).s)
         }
         layout.space(22)
@@ -384,7 +384,7 @@ private struct Body {
 
     /// No laid-out answer (older server): the sentences, each with its source numbers, then the quotes.
     private func prose() {
-        layout.text(Rich().add("Réponse", Style.font(15, .semibold)).s)
+        layout.text(Rich().add("Answer", Style.font(15, .semibold)).s)
         layout.space(8)
         let r = Rich()
         for s in input.answer {
@@ -397,8 +397,8 @@ private struct Body {
         layout.space(14)
         for e in index.entries {
             let q = Rich()
-                .add("[\(e.n)] « \(e.citation.quote) »\n", Style.italic(9), Style.secondary, Style.paragraph(spacing: 2, line: 1.25))
-                .add("Mémo \(e.citation.memoId) · \(passage(e.citation.passageId))", Style.font(8), Style.accent)
+                .add("[\(e.n)] “\(e.citation.quote)”\n", Style.italic(9), Style.secondary, Style.paragraph(spacing: 2, line: 1.25))
+                .add("Memo \(e.citation.memoId) · \(passage(e.citation.passageId))", Style.font(8), Style.accent)
             layout.keep(36)
             layout.text(q.s, indent: 12, rule: Style.boxLine)
             layout.space(8)
@@ -410,7 +410,7 @@ private struct Body {
         layout.keep(180)
         layout.rule()
         layout.space(16)
-        layout.text(Rich().add("Sources et authenticité", Style.font(15, .semibold)).s)
+        layout.text(Rich().add("Sources and authenticity", Style.font(15, .semibold)).s)
         layout.space(10)
         let prints = Dictionary((input.receipt?.memos ?? []).map { ($0.id, $0.sha256) }, uniquingKeysWith: { a, _ in a })
         for m in input.memos {
@@ -418,10 +418,10 @@ private struct Body {
             r.add(m.id, Style.mono(9, .semibold), Style.ink)
             r.add("  " + [m.authorName, m.authorService, Format.firm(m.firmIso)].compactMap { $0 }.joined(separator: ", ") + "\n",
                   Style.font(9.5), Style.ink, Style.paragraph(spacing: 2, line: 1.25))
-            let dates = ["Daté du \(Format.day(m.date))", m.validUntil.map { "en vigueur jusqu'au \(Format.day($0))" }]
+            let dates = ["Dated \(Format.day(m.date))", m.validUntil.map { "in force until \(Format.day($0))" }]
                 .compactMap { $0 }.joined(separator: " · ")
             r.add(dates + "\n", Style.font(8.5), Style.tertiary, Style.paragraph(spacing: 2, line: 1.25))
-            r.add("SHA-256  " + (prints[m.id] ?? "non fourni"), Style.mono(7.5), Style.secondary, Style.paragraph(line: 1.2))
+            r.add("SHA-256  " + (prints[m.id] ?? "not provided"), Style.mono(7.5), Style.secondary, Style.paragraph(line: 1.2))
             layout.keep(44)
             layout.text(r.s, indent: 12, rule: Style.boxLine)
             layout.space(10)
@@ -430,30 +430,30 @@ private struct Body {
 
         let r = Rich()
         let receipt = input.receipt
-        r.add("Empreinte de la réponse (SHA-256)\n", Style.font(9, .semibold), Style.tertiary, Style.paragraph(spacing: 3))
+        r.add("Answer fingerprint (SHA-256)\n", Style.font(9, .semibold), Style.tertiary, Style.paragraph(spacing: 3))
         r.add(fingerprint + "\n", Style.mono(8.5, .medium), Style.ink, Style.paragraph(spacing: 8))
         if let receipt {
-            let key = receipt.keyId ?? "inconnue"
+            let key = receipt.keyId ?? "unknown"
             let at = receipt.at.flatMap { try? Date($0, strategy: .iso8601) }
-                .map { " le " + $0.formatted(.dateTime.day().month(.wide).year().hour().minute().locale(Format.fr)) } ?? ""
-            r.add("Signé par le moteur Relais (clé \(key))\(at)\n", Style.font(10), Style.ink, Style.paragraph(spacing: 3))
+                .map { " on " + $0.formatted(.dateTime.day().month(.wide).year().hour().minute().locale(Locale(identifier: "en_GB"))) } ?? ""
+            r.add("Signed by the Relais engine (key \(key))\(at)\n", Style.font(10), Style.ink, Style.paragraph(spacing: 3))
             if let sig = receipt.signature, !sig.isEmpty {
                 r.add("Signature  \(sig.prefix(44))…\n", Style.mono(7.5), Style.tertiary, Style.paragraph(spacing: 8))
             }
             if receipt.verified == true {
-                r.add("Signature vérifiée ✓", Style.font(11, .semibold), Style.good)
+                r.add("Signature verified ✓", Style.font(11, .semibold), Style.good)
             } else {
-                r.add("⚠ Signature non vérifiée : ce rapport ne peut pas être authentifié. Ne vous y fiez pas sans contrôle.",
+                r.add("⚠ Signature NOT verified: this report cannot be authenticated. Do not rely on it without checking.",
                       Style.font(10.5, .semibold), Style.danger, Style.paragraph(line: 1.25))
             }
         } else {
-            r.add("⚠ Aucun reçu signé n'accompagne cette réponse : l'empreinte ci-dessus est calculée sur ce poste et "
-                  + "l'authenticité ne peut pas être vérifiée.", Style.font(10.5, .semibold), Style.danger, Style.paragraph(line: 1.25))
+            r.add("⚠ No signed receipt accompanies this answer: the fingerprint above was computed on this Mac and "
+                  + "its authenticity cannot be verified.", Style.font(10.5, .semibold), Style.danger, Style.paragraph(line: 1.25))
         }
         layout.box(r.s, padding: 14)
         layout.space(12)
-        layout.text(Rich().add("Chaque point reprend un extrait exact d'un mémo, retrouvé mot pour mot par le moteur. "
-                               + "Relisez avant de signer. Document confidentiel, établi pour \(input.requester).",
+        layout.text(Rich().add("Each point quotes an exact excerpt from a memo, matched word for word by the engine. "
+                               + "Review before signing. Confidential document, prepared for \(input.requester).",
                                Style.font(8), Style.tertiary, Style.paragraph(line: 1.3)).s)
     }
 
@@ -480,14 +480,14 @@ struct ReportSheet: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Rapport PDF").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
+                    Text("PDF report").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
                     Text(doc.filename).font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
                 }
                 Spacer()
-                Button("Fermer") { dismiss() }
+                Button("Close") { dismiss() }
                     .buttonStyle(QuietButtonStyle(outlined: true))
                     .keyboardShortcut(.cancelAction)
-                Button("Enregistrer…", action: save)
+                Button("Save…", action: save)
                     .buttonStyle(InkButtonStyle())
                     .keyboardShortcut("s", modifiers: .command)
             }
@@ -508,7 +508,7 @@ struct ReportSheet: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try doc.data.write(to: url, options: .atomic)
-            model.show("Rapport enregistré")
+            model.show("Report saved")
         } catch {
             model.show(error.localizedDescription)
         }

@@ -8,7 +8,7 @@ struct Country: Codable, Hashable, Identifiable {
     let iso: String
     let name: String
     var id: String { iso }
-    /// Country name in French ("Allemagne"), from the system, no table to maintain.
+    /// Country name in English ("Germany"), from the system, no table to maintain.
     var label: String { Format.country(iso) }
 }
 
@@ -116,7 +116,7 @@ final class AppModel {
         // Clear turns that were still waiting when the app quit.
         for c in conversations.indices {
             for t in conversations[c].turns.indices where conversations[c].turns[t].waiting {
-                conversations[c].turns[t].failure = "Question interrompue."
+                conversations[c].turns[t].failure = "Question interrupted."
             }
         }
         launchArguments()
@@ -167,7 +167,7 @@ final class AppModel {
         switch appearance { case "light": .light; case "system": nil; default: .dark }
     }
 
-    /// Level 2 list price, as last quoted by the server on a level 2 answer (3 000 € until one is seen).
+    /// Level 2 list price, as last quoted by the server on a level 2 answer (€3,000 until one is seen).
     var n2Price: Double {
         let results = conversations.lazy.flatMap(\.turns).compactMap(\.result)
         return results.compactMap(\.n2PriceEur).first ?? results.first { !$0.isLevel1 }?.priceEur ?? 3000
@@ -226,8 +226,8 @@ final class AppModel {
                 }
                 serverDown = false
                 AccessibilityNotification.Announcement(
-                    r.isLevel1 ? "Un mémo répond à votre question. \(Format.euros(r.priceEur)) pour afficher la réponse."
-                               : "Aucune réponse automatique, un expert est proposé").post()
+                    r.isLevel1 ? "A memo answers your question. \(Format.euros(r.priceEur)) to show the answer."
+                               : "No automatic answer; an expert is suggested").post()
                 if r.isLevel1, demo.validate, !lastMatter.isEmpty, let t = turnNow(cid, turn.id) {
                     demo.validate = false
                     await validate(t, matter: lastMatter)
@@ -237,12 +237,12 @@ final class AppModel {
                     }
                 }
             } catch is CancellationError {
-                updateTurn(cid, turn.id) { $0.failure = "Question arrêtée." }
+                updateTurn(cid, turn.id) { $0.failure = "Question stopped." }
             } catch let e as URLError where e.code == .cancelled {
-                updateTurn(cid, turn.id) { $0.failure = "Question arrêtée." }
+                updateTurn(cid, turn.id) { $0.failure = "Question stopped." }
             } catch let e as URLError {
                 serverDown = true
-                updateTurn(cid, turn.id) { $0.failure = "Le serveur Relais ne répond pas." }
+                updateTurn(cid, turn.id) { $0.failure = "The Relais server is not responding." }
             } catch let e as RelaisAPI.ServerError where e.status == 424 || e.status == 428 {
                 // 424: the provider refused the requester's subscription; 428: none was sent
                 updateTurn(cid, turn.id) {
@@ -270,7 +270,7 @@ final class AppModel {
         updateTurn(cid, turn.id) { $0.confirmed = yes }
     }
 
-    /// "Préciser ma question": the question goes back to the composer, editable, with what would make the match sure.
+    /// "Refine": the question goes back to the composer, editable, with what would make the match sure.
     /// A new question costs nothing until it is paid.
     func refine(_ turn: Turn, hint: String?) {
         composerDraft = turn.question
@@ -290,7 +290,7 @@ final class AppModel {
                 $0.matter = matter
                 $0.validatedAt = .now
             }
-            AccessibilityNotification.Announcement("Réponse affichée").post()
+            AccessibilityNotification.Announcement("Answer shown").post()
         }
     }
 
@@ -300,9 +300,9 @@ final class AppModel {
         var done = false
         await busy(turn) {
             let r = try await api.refund(askId, reason: reason, ground: ground.rawValue)
-            let outcome = r.accepted == true ? "Contestation acceptée : refacturation annulée."
-                : r.pending == true ? "Contestation transmise : la firme de l'auteur décide."
-                : "Contestation refusée" + (r.why.map { " (\($0))." } ?? ".")
+            let outcome = r.accepted == true ? "Dispute accepted: internal recharge cancelled."
+                : r.pending == true ? "Dispute forwarded: the author's firm will decide."
+                : "Dispute rejected" + (r.why.map { " (\($0))." } ?? ".")
             updateTurn(cid, turn.id) {
                 $0.refunds = r.refunds
                 $0.refundReason = reason
@@ -337,7 +337,7 @@ final class AppModel {
             let r = try await api.engage(askId, matter: matter)
             lastMatter = matter
             updateTurn(cid, turn.id) { $0.engaged = r.payments; $0.matter = matter }
-            AccessibilityNotification.Announcement("Devis accepté").post()
+            AccessibilityNotification.Announcement("Quote accepted").post()
         }
     }
 
@@ -346,7 +346,7 @@ final class AppModel {
         guard let cid = selectedId, let askId = turn.result?.askId else { return }
         await busy(turn) {
             _ = try await api.appeal(askId, detail: detail)
-            updateTurn(cid, turn.id) { $0.appealed = true; $0.contest = "Appel transmis : un relecteur de la firme de l'auteur décide." }
+            updateTurn(cid, turn.id) { $0.appealed = true; $0.contest = "Appeal forwarded: a reviewer at the author's firm will decide." }
         }
     }
 
@@ -362,7 +362,7 @@ final class AppModel {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.pdf, .plainText, .rtf, .init(filenameExtension: "docx"),
                                      .init(filenameExtension: "md")].compactMap { $0 }
-        panel.prompt = "Proposer ce mémo"
+        panel.prompt = "Submit this memo"
         if panel.runModal() == .OK, let url = panel.url { dropped(url) }
     }
 
@@ -395,7 +395,7 @@ final class AppModel {
         do {
             _ = try await api.contribute(body)
             self.draft = nil
-            show("Mémo publié")
+            show("Memo published")
             await refreshHealth()
             return nil
         } catch {
@@ -410,7 +410,7 @@ final class AppModel {
         do {
             health = try await api.health()
             serverDown = false
-            if wasDown { show("Serveur de nouveau joignable") }
+            if wasDown { show("Server reachable again") }
         } catch {
             health = nil
             serverDown = true
@@ -452,14 +452,14 @@ final class AppModel {
         conversations.first { $0.id == cid }?.turns.first { $0.id == tid }
     }
 
-    /// The server words its refusals in English; the known ones are said in French here.
+    /// The server's known refusals, reworded for the user (name kept for callers).
     static func french(_ error: Error) -> String {
         let text = error.localizedDescription
-        if text.contains("days after payment") { return "L'annulation n'est possible que 7 jours après l'affichage." }
-        if text.contains("already refunded") { return "Cette refacturation est déjà annulée." }
-        if text.contains("already validated") { return "Cette réponse est déjà affichée." }
-        if text.contains("nothing was paid") { return "Rien n'a été refacturé pour cette question." }
-        if error is URLError { return "Le serveur Relais ne répond pas." }
+        if text.contains("days after payment") { return "A dispute is only possible within 7 days of the answer being shown." }
+        if text.contains("already refunded") { return "This internal recharge has already been cancelled." }
+        if text.contains("already validated") { return "This answer is already shown." }
+        if text.contains("nothing was paid") { return "Nothing was recharged for this question." }
+        if error is URLError { return "The Relais server is not responding." }
         return text
     }
 
@@ -509,11 +509,11 @@ final class AppModel {
     }
 }
 
-/// Server reasons for a level 2 answer, in plain French. The server decides; this only words it.
+/// Server reasons for a level 2 answer, in plain English. The server decides; this only words it.
 func humanReason(_ r: String) -> String {
     if r.contains("contact only") || r.contains("contact_only") {
-        return "L'auteur du mémo le plus proche a choisi la mise en relation seule."
+        return "The author of the closest memo chose introduction only."
     }
-    if r.contains("expired") { return "Le mémo le plus proche a expiré. Son auteur doit le confirmer." }
-    return "Aucun mémo ne répond à cette question par une citation exacte."
+    if r.contains("expired") { return "The closest memo has expired. Its author needs to confirm it." }
+    return "No memo answers this question with an exact quote."
 }

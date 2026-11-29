@@ -12,28 +12,28 @@ struct InvitationSection: View {
     var body: some View {
         Section {
             if let inv = model.invitation {
-                LabeledContent("Place", value: inv.seatLabel)
-                LabeledContent("Réseau", value: URL(string: inv.url)?.host() ?? inv.url)
-                LabeledContent("État") {
-                    Text(model.health != nil ? "Connecté" : (model.serverDown ? "Injoignable" : "Vérification"))
+                LabeledContent("Seat", value: inv.seatLabel)
+                LabeledContent("Network", value: URL(string: inv.url)?.host() ?? inv.url)
+                LabeledContent("Status") {
+                    Text(model.health != nil ? "Connected" : (model.serverDown ? "Unreachable" : "Checking…"))
                         .foregroundStyle(model.health != nil ? RelaisColor.success : RelaisColor.inkTertiary)
                 }
-                Button("Quitter le réseau de test", role: .destructive) { model.join(nil) }
+                Button("Leave the test network", role: .destructive) { model.join(nil) }
             } else {
-                TextField("Code d'invitation", text: $code, prompt: Text("relais1.…"))
+                TextField("Invitation code", text: $code, prompt: Text("relais1.…"))
                     .font(RelaisType.mono)
                     .onSubmit(join)
                 if wrong {
-                    Text("Ce code n'est pas valide. Collez la ligne reçue en entier.")
+                    Text("This code is not valid. Paste the full line you received.")
                         .font(RelaisType.caption).foregroundStyle(RelaisColor.danger)
                 }
-                Button("Rejoindre", action: join).disabled(code.trimmingCharacters(in: .whitespaces).isEmpty)
+                Button("Join", action: join).disabled(code.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         } header: {
-            Text("Réseau de test KPMG")
+            Text("KPMG test network")
         } footer: {
-            Text("Le code donne l'adresse de votre place sur le réseau de test et sa clé d'accès. La clé reste dans le "
-                + "trousseau de ce Mac.")
+            Text("The code holds the address of your seat on the test network and its access key. The key stays in this "
+                + "Mac's Keychain.")
                 .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
         }
     }
@@ -53,41 +53,41 @@ struct SubscriptionSection: View {
     var body: some View {
         @Bindable var model = model
         Section {
-            Picker("Abonnement", selection: $model.subscription) {
+            Picker("Subscription", selection: $model.subscription) {
                 ForEach(ModelSubscription.allCases) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
             switch model.subscription {
             case .claude:
                 if model.hasClaudeToken {
-                    LabeledContent("Jeton Claude") {
-                        Text("Enregistré dans le trousseau").foregroundStyle(RelaisColor.success)
+                    LabeledContent("Claude token") {
+                        Text("Saved in the Keychain").foregroundStyle(RelaisColor.success)
                     }
-                    Button("Supprimer le jeton", role: .destructive) { model.setClaudeToken(nil) }
+                    Button("Remove token", role: .destructive) { model.setClaudeToken(nil) }
                 } else {
-                    SecureField("Jeton Claude", text: $token, prompt: Text("sk-ant-oat01-…"))
+                    SecureField("Claude token", text: $token, prompt: Text("sk-ant-oat01-…"))
                         .onSubmit(saveToken)
-                    Button("Enregistrer", action: saveToken)
+                    Button("Save", action: saveToken)
                         .disabled(!token.trimmingCharacters(in: .whitespaces).hasPrefix("sk-ant-"))
-                    Text("Dans le Terminal : « claude setup-token » (Claude Code installé, compte Claude Pro ou Max), "
-                        + "puis collez le jeton affiché.")
+                    Text("In Terminal, run “claude setup-token” (requires Claude Code and a Claude Pro or Max account), "
+                        + "then paste the token it shows.")
                         .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
                 }
             case .codex:
-                LabeledContent("Connexion Codex") {
-                    Text(codexState).foregroundStyle(codexState == "Prête" ? RelaisColor.success : RelaisColor.caution)
+                LabeledContent("Codex sign-in") {
+                    Text(codexState).foregroundStyle(codexState == "Ready" ? RelaisColor.success : RelaisColor.caution)
                 }
-                Text("Relais utilise la connexion de Codex sur ce Mac (« codex login » avec votre compte ChatGPT). "
-                    + "Seul le jeton d'accès est envoyé, jamais le jeton de renouvellement.")
+                Text("Relais uses the Codex sign-in on this Mac (“codex login” with your ChatGPT account). "
+                    + "Only the access token is sent, never the refresh token.")
                     .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
-                Button("Vérifier") { checkCodex() }
+                Button("Check") { checkCodex() }
             }
         } header: {
-            Text("Modèle : votre abonnement")
+            Text("Model: your subscription")
         } footer: {
-            Text("Vos questions tournent uniquement sur votre abonnement, jamais sur celui de quelqu'un d'autre. Il est "
-                + "scellé sur ce Mac pour le seul fournisseur de modèle du réseau : ni le serveur, ni le routeur, ni le "
-                + "moteur ne peuvent le lire. Sans abonnement, aucune question n'est lancée.")
+            Text("Your questions run only on your own subscription, never on anyone else's. It is sealed on this Mac for "
+                + "the network's model provider alone: neither the server, the router nor the engine can read it. "
+                + "Without a subscription, no question is run.")
                 .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
         }
         .onAppear(perform: checkCodex)
@@ -104,9 +104,9 @@ struct SubscriptionSection: View {
     private func checkCodex() {
         do {
             _ = try ModelSubscription.codexAccess()
-            codexState = "Prête"
+            codexState = "Ready"
         } catch {
-            codexState = FileManager.default.fileExists(atPath: ModelSubscription.codexFile.path) ? "Expirée" : "Absente"
+            codexState = FileManager.default.fileExists(atPath: ModelSubscription.codexFile.path) ? "Expired" : "Not found"
         }
     }
 }
@@ -120,9 +120,9 @@ struct WelcomeSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
                 RelaisMark(size: 34)
-                Text("Bienvenue sur Relais").font(RelaisType.head(26, .semibold)).tracking(-0.4)
-                Text("Pour tester sur le réseau KPMG de démonstration : collez votre code d'invitation, puis "
-                    + "connectez votre propre abonnement Claude ou ChatGPT.")
+                Text("Welcome to Relais").font(RelaisType.head(26, .semibold)).tracking(-0.4)
+                Text("To try Relais on the KPMG demo network, paste your invitation code, then "
+                    + "connect your own Claude or ChatGPT subscription.")
                     .font(RelaisType.body).foregroundStyle(RelaisColor.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -136,7 +136,7 @@ struct WelcomeSheet: View {
             .scrollContentBackground(.hidden)
             HStack {
                 Spacer()
-                Button(ready ? "Commencer" : "Plus tard") { dismiss() }
+                Button(ready ? "Get started" : "Later") { dismiss() }
                     .buttonStyle(InkButtonStyle())
                     .keyboardShortcut(.defaultAction)
             }

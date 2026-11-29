@@ -6,7 +6,7 @@ Ce dépôt contient **l'app Mac** (code source et version prête à installer) e
 
 > Toutes les données de la démo sont fictives : les 990 mémos, les auteurs et les dossiers ont été générés pour le test. Aucune donnée de KPMG n'est utilisée.
 >
-> **Version de travail.** Les slides et la mise en page seront refaites ; l'architecture et le fonctionnement restent les mêmes. App Mac uniquement (macOS 26 ou plus récent).
+> **Version de travail.** Les slides et la mise en page seront refaites ; l'architecture et le fonctionnement restent les mêmes. App Mac uniquement (macOS 26 ou plus récent). L'app et les réponses sont en anglais ; la documentation reste en français.
 
 ![Le rapport avant paiement](docs/img/rapport.png)
 
@@ -38,7 +38,7 @@ Elle télécharge la dernière version et la place dans Applications. Vous pouve
 
 **3. Connecter votre propre abonnement.** Le modèle tourne toujours sur **votre** abonnement, jamais sur celui de quelqu'un d'autre. Vous avez deux choix :
 
-- **Claude** (Pro ou Max) : installez Claude Code, lancez `claude setup-token` dans le Terminal, puis collez le jeton dans Relais (Réglages › Modèle). Le jeton reste dans le trousseau de votre Mac.
+- **Claude** (Pro ou Max) : installez Claude Code, lancez `claude setup-token` dans le Terminal, puis collez le jeton dans Relais (Settings › Model). Le jeton reste dans le trousseau de votre Mac.
 - **ChatGPT / Codex** (Plus ou Pro) : installez Codex (`npm i -g @openai/codex`) et lancez `codex login`. Relais utilise cette connexion, et n'envoie que le jeton d'accès, jamais le jeton de renouvellement.
 
 Sans abonnement connecté, l'app refuse de lancer une question. Le détail est dans [docs/securite.md](docs/securite.md#votre-abonnement-au-modèle).
@@ -78,7 +78,7 @@ sh scripts/bundle.sh     # construit build/Relais.app (Xcode 26 requis)
 | `AppModel.swift` | L'état de l'app : conversations, questions, paiements |
 | `ChatView.swift`, `AnswerView.swift` | La conversation, le rapport avant paiement, la réponse pays par pays et le reçu |
 | `ReceiptCheck.swift` | La vérification du reçu sur le Mac : signature Ed25519 sur la clé épinglée, empreinte de ce qui est affiché |
-| `Panels.swift` | Les réglages et l'espace auteur (« Mes mémos ») |
+| `Panels.swift` | Les réglages et l'espace auteur (« My memos ») |
 | `TeamAccess.swift`, `TeamViews.swift` | L'invitation et votre abonnement, scellé sur le Mac |
 | `ReportPDF.swift` | Le rapport PDF (filigrané, copie désactivée) |
 | `Design.swift`, `Brand.swift` | La charte Relais : couleurs, typographies, logo |

@@ -35,7 +35,7 @@ private let decoder: JSONDecoder = {
     """
     let o = try decoder.decode(AskResult.self, from: Data(odd.utf8))
     #expect(o.preview?.found?.answers == nil && o.preview?.found?.confidence?.score == nil && o.related == nil)
-    #expect(Format.inCountry("IN") == "en Inde" && Format.inCountry("JP") == "au Japon")
+    #expect(Format.inCountry("IN") == "in India" && Format.inCountry("US") == "in the United States")
 }
 
 /// The report: an A4 PDF, several pages, opens without a password, copying disabled, printing allowed.

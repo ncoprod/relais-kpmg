@@ -26,7 +26,7 @@ struct Invitation: Codable, Equatable {
         return inv
     }
 
-    var seatLabel: String { "Équipe \(seat.uppercased())" }
+    var seatLabel: String { "Team \(seat.uppercased())" }
 }
 
 /// The server seal format, in CryptoKit: an ephemeral X25519 key, HKDF-SHA256 (salt = ephemeral key + recipient
@@ -100,18 +100,18 @@ enum ModelSubscription: String, CaseIterable, Identifiable {
         guard let d = try? Data(contentsOf: codexFile),
               let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
               let tokens = j["tokens"] as? [String: Any], let access = tokens["access_token"] as? String else {
-            throw Missing(message: "Aucune connexion Codex sur ce Mac. Installez Codex (npm i -g @openai/codex), "
-                + "lancez « codex login » avec votre compte ChatGPT, puis réessayez.")
+            throw Missing(message: "No Codex sign-in found on this Mac. Install Codex (npm i -g @openai/codex), "
+                + "run “codex login” with your ChatGPT account, then try again.")
         }
         let parts = access.split(separator: ".")
         guard parts.count == 3, let p = Seal.unb64(String(parts[1])),
               let claims = try? JSONSerialization.jsonObject(with: p) as? [String: Any],
               let exp = (claims["exp"] as? NSNumber)?.intValue else {
-            throw Missing(message: "La connexion Codex de ce Mac est illisible : relancez « codex login ».")
+            throw Missing(message: "This Mac's Codex sign-in cannot be read: run “codex login” again.")
         }
         guard exp > Int(Date.now.timeIntervalSince1970) + 120 else {
-            throw Missing(message: "La connexion Codex de ce Mac a expiré : lancez « codex » une fois (ou « codex login ») "
-                + "pour la renouveler, puis réessayez.")
+            throw Missing(message: "This Mac's Codex sign-in has expired: run “codex” once (or “codex login”) "
+                + "to renew it, then try again.")
         }
         return (access, exp)
     }
@@ -125,8 +125,8 @@ enum ModelSubscription: String, CaseIterable, Identifiable {
         switch self {
         case .claude:
             guard let token = Keychain.get("claude-token"), !token.isEmpty else {
-                throw Missing(message: "Collez votre jeton Claude dans Réglages > Modèle (« claude setup-token » "
-                    + "dans le Terminal).")
+                throw Missing(message: "Paste your Claude token in Settings > Model (run “claude setup-token” "
+                    + "in Terminal).")
             }
             body = ["provider": "anthropic", "token": token, "exp": Self.validity]
         case .codex:
