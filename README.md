@@ -18,6 +18,8 @@ Ce dépôt contient **l'app Mac** (code source et version prête à installer) e
 4. Vous choisissez les rapports par pays (500 € par pays dans la démo, refacturés en interne avec un code dossier).
 5. Vous recevez la réponse. Chaque phrase s'appuie sur un extrait exact du mémo. Un reçu signé l'accompagne, et vous pouvez ouvrir le mémo complet.
 
+Une question sur plusieurs pays reçoit une réponse pays par pays. Un pays qu'aucun mémo utilisable ne couvre n'est ni répondu ni facturé : l'app l'indique, avec son expert.
+
 Si aucun mémo ne répond, Relais ne devine pas : il vous propose l'auteur le plus proche (contact gratuit, puis devis d'expert).
 
 ## Essayer l'app
@@ -62,7 +64,7 @@ Les paiements sont fictifs : aucun argent ne circule sur le réseau de test.
 
 ## Le code de l'app
 
-L'app est en Swift et SwiftUI, native macOS. Elle ne prend aucune décision métier : elle affiche ce que le réseau renvoie et le résultat des vérifications (reçu signé, empreinte des mémos). Le dossier [app/](app) contient tout :
+L'app est en Swift et SwiftUI, native macOS. Elle ne prend aucune décision métier : elle affiche ce que le réseau renvoie, et vérifie elle-même le reçu signé de chaque réponse. Le dossier [app/](app) contient tout :
 
 ```bash
 cd app
@@ -74,7 +76,9 @@ sh scripts/bundle.sh     # construit build/Relais.app (Xcode 26 requis)
 |---|---|
 | `API.swift`, `Models.swift` | Les appels au réseau et les réponses |
 | `AppModel.swift` | L'état de l'app : conversations, questions, paiements |
-| `ChatView.swift`, `AnswerView.swift` | La conversation, le rapport avant paiement, la réponse et le reçu |
+| `ChatView.swift`, `AnswerView.swift` | La conversation, le rapport avant paiement, la réponse pays par pays et le reçu |
+| `ReceiptCheck.swift` | La vérification du reçu sur le Mac : signature Ed25519 sur la clé épinglée, empreinte de ce qui est affiché |
+| `Panels.swift` | Les réglages et l'espace auteur (« Mes mémos ») |
 | `TeamAccess.swift`, `TeamViews.swift` | L'invitation et votre abonnement, scellé sur le Mac |
 | `ReportPDF.swift` | Le rapport PDF (filigrané, copie désactivée) |
 | `Design.swift`, `Brand.swift` | La charte Relais : couleurs, typographies, logo |
