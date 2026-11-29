@@ -17,18 +17,18 @@ struct RelaisApp: App {
         .defaultSize(width: 1280, height: 820)
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("Nouvelle question") { model.newConversation() }.keyboardShortcut("n")
-                Button("Proposer un mémo…") { model.pickMemoFile() }.keyboardShortcut("o")
+                Button("New question") { model.newConversation() }.keyboardShortcut("n")
+                Button("Submit a memo…") { model.pickMemoFile() }.keyboardShortcut("o")
             }
             CommandGroup(before: .sidebar) {
-                Button(model.sidebarVisible ? "Masquer la barre latérale" : "Afficher la barre latérale") {
+                Button(model.sidebarVisible ? "Hide sidebar" : "Show sidebar") {
                     model.toggleSidebar()
                 }
                 .keyboardShortcut("s", modifiers: [.command, .control])
             }
         }
 
-        Window("Mes mémos", id: "dashboard") {
+        Window("My memos", id: "dashboard") {
             DashboardView()
                 .environment(model)
                 .tint(RelaisColor.accent)

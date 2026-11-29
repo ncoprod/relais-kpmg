@@ -46,10 +46,10 @@ Contacter un auteur est toujours gratuit. Un rapport payé peut être contesté 
 **8. Paiement et réponse.** Le demandeur choisit les pays, saisit un code dossier et confirme avec son second facteur. Il reçoit :
 - la réponse, par pays, chaque phrase avec sa citation et sa traduction ;
 - les mémos complets cités ;
-- un **reçu signé** par le moteur : l'empreinte de la réponse et de chaque mémo. L'app le vérifie elle-même, sur votre Mac, avec la clé publique du moteur épinglée dans l'app : la signature, puis l'empreinte de ce qui est affiché (chaque phrase, chaque citation, les paiements, les mémos). Au moindre écart, le reçu est marqué « NON vérifiée » ;
+- un **reçu signé** par le moteur : l'empreinte de la réponse et de chaque mémo. L'app le vérifie elle-même, sur votre Mac, avec la clé publique du moteur épinglée dans l'app : la signature, puis l'empreinte de ce qui est affiché (chaque phrase, chaque citation, les paiements, les mémos). Au moindre écart, le reçu est marqué « NOT verified » ;
 - un rapport PDF filigrané au nom du demandeur.
 
-**9. À voir aussi.** Relais signale les mémos d'autres firmes qui ont traité le sujet pour un client présent dans le pays, par exemple KPMG France pour un client en Inde. Ces mémos ne sont pas lus par le moteur et ne sont pas facturés : on peut juste contacter leur auteur gratuitement.
+**9. À voir aussi (« See also »).** Relais signale les mémos d'autres firmes qui ont traité le sujet pour un client présent dans le pays, par exemple KPMG France pour un client en Inde. Ces mémos ne sont pas lus par le moteur et ne sont pas facturés : on peut juste contacter leur auteur gratuitement.
 
 ## Ce qui tourne pour la démo
 

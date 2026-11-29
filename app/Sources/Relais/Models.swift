@@ -254,11 +254,11 @@ struct CoveredAspect: Codable, Hashable {
     var aspect: String
     var covered: Bool
 
-    /// The server's fixed list of aspects, in French.
+    /// The server's fixed list of aspects, shown in English.
     var label: String {
-        ["rate": "Taux", "threshold": "Seuil", "deadline": "Délai", "conditions": "Conditions",
-         "exemption": "Exonération", "documents": "Justificatifs", "procedure": "Procédure",
-         "penalties": "Sanctions", "scope": "Champ d'application", "treaty": "Convention fiscale"][aspect] ?? aspect
+        ["rate": "Rate", "threshold": "Threshold", "deadline": "Deadline", "conditions": "Conditions",
+         "exemption": "Exemption", "documents": "Supporting documents", "procedure": "Procedure",
+         "penalties": "Penalties", "scope": "Scope", "treaty": "Tax treaty"][aspect] ?? aspect
     }
 }
 
@@ -343,11 +343,11 @@ enum ContestGround: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .offTopic: "La réponse ne traite pas ma question"
-        case .expired: "Le mémo était périmé ou remplacé"
-        case .wrongCountry: "Le mémo ne couvre pas le pays demandé"
-        case .badQuote: "Une citation ne figure pas dans le mémo"
-        case .other: "Autre motif (la firme de l'auteur décide)"
+        case .offTopic: "The answer does not address my question"
+        case .expired: "The memo was expired or superseded"
+        case .wrongCountry: "The memo does not cover the requested country"
+        case .badQuote: "A quote does not appear in the memo"
+        case .other: "Other reason (the author's firm decides)"
         }
     }
 }
@@ -547,8 +547,8 @@ enum JSONValue: Codable, Hashable {
         switch self {
         case .string(let v): v
         case .number(let v): v.rounded() == v ? String(Int(v)) : String(v)
-        case .bool(let v): v ? "oui" : "non"
-        case .null: "rien"
+        case .bool(let v): v ? "yes" : "no"
+        case .null: "none"
         case .array(let v): v.map(\.summary).joined(separator: ", ")
         case .object(let v): v.keys.sorted().map { "\($0): \(v[$0]!.summary)" }.joined(separator: ", ")
         }

@@ -54,8 +54,8 @@ enum Billing {
     static func receipt(_ turn: Turn) -> String {
         let paid = turn.payments.reduce(0) { $0 + $1.amountEur }
         let matter = turn.matter ?? turn.payments.compactMap(\.matter).first
-        return "\(Format.euros(paid)) refacturés à \(Format.list(firms(turn)))"
-            + (matter.map { " sur le dossier \($0)." } ?? ".")
+        return "\(Format.euros(paid)) recharged to \(Format.list(firms(turn)))"
+            + (matter.map { " on matter \($0)." } ?? ".")
     }
 
     static func canRefund(_ turn: Turn) -> Bool {
@@ -129,8 +129,8 @@ struct PreviewCard: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 22) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Avant paiement").overline().foregroundStyle(RelaisColor.caption)
-                        Text("Ce que j'ai trouvé")
+                        Text("Before payment").overline().foregroundStyle(RelaisColor.caption)
+                        Text("What I found")
                             .font(RelaisType.head(26, .semibold))
                             .tracking(-0.4)
                             .foregroundStyle(RelaisColor.ink)
@@ -214,8 +214,8 @@ struct PreviewCard: View {
                 if unsure {
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Image(systemName: "questionmark.bubble").foregroundStyle(RelaisColor.caution)
-                        Text("Pour être sûr : " + (found?.clarifyText ?? "la correspondance avec votre cas est incertaine. "
-                                                   + "Précisez votre situation avant de payer."))
+                        Text("To be sure: " + (found?.clarifyText ?? "the match with your case is uncertain. "
+                                                   + "Refine your situation before paying."))
                             .font(RelaisType.sans(15))
                             .lineSpacing(4)
                             .foregroundStyle(RelaisColor.ink)
@@ -227,13 +227,13 @@ struct PreviewCard: View {
                 } else if let clarify = found?.clarifyText {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Image(systemName: "text.badge.plus").foregroundStyle(RelaisColor.caption)
-                        Text("Pour être plus précis : " + clarify)
+                        Text("To be more precise: " + clarify)
                             .font(RelaisType.small)
                             .foregroundStyle(RelaisColor.inkTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Text(reports.isEmpty ? "Voulez-vous la réponse complète ?" : "Quels rapports voulez-vous ?")
+                Text(reports.isEmpty ? "Do you want the full answer?" : "Which reports do you want?")
                     .font(RelaisType.sans(17, .medium))
                     .foregroundStyle(RelaisColor.ink)
                 if !reports.isEmpty {
@@ -245,18 +245,18 @@ struct PreviewCard: View {
                 }
                 HStack(spacing: 10) {
                     if unsure {
-                        Button("Préciser ma question", action: refine).buttonStyle(InkButtonStyle())
+                        Button("Refine my question", action: refine).buttonStyle(InkButtonStyle())
                     } else {
-                        Button("Préciser ma question", action: refine).buttonStyle(QuietButtonStyle()).padding(.leading, -10)
+                        Button("Refine my question", action: refine).buttonStyle(QuietButtonStyle()).padding(.leading, -10)
                     }
                     Spacer(minLength: 8)
-                    Button("Non") { model.confirm(turn, false) }.buttonStyle(QuietButtonStyle(outlined: true))
+                    Button("No") { model.confirm(turn, false) }.buttonStyle(QuietButtonStyle(outlined: true))
                     if unsure {
-                        Button("Oui, je paye — \(price)") { model.confirm(turn, true) }
+                        Button("Yes, I'll pay — \(price)") { model.confirm(turn, true) }
                             .buttonStyle(QuietButtonStyle(outlined: true))
                             .disabled(nothing)
                     } else {
-                        Button("Oui, je paye — \(price)") { model.confirm(turn, true) }
+                        Button("Yes, I'll pay — \(price)") { model.confirm(turn, true) }
                             .buttonStyle(InkButtonStyle())
                             .disabled(nothing)
                             .contentTransition(.numericText())
@@ -265,28 +265,28 @@ struct PreviewCard: View {
             }
         } else if turn.confirmed == false {
             HStack(spacing: 12) {
-                Text("Rien n'est facturé. Un expert peut regarder votre cas gratuitement, ou précisez la question.")
+                Text("Nothing has been charged. An expert can look at your case for free, or refine your question.")
                     .font(RelaisType.body).foregroundStyle(RelaisColor.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Button("Préciser ma question", action: refine).buttonStyle(QuietButtonStyle(outlined: true))
+                Button("Refine my question", action: refine).buttonStyle(QuietButtonStyle(outlined: true))
             }
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 12) {
-                    Text("Dossier").font(RelaisType.label).foregroundStyle(RelaisColor.inkSecondary)
+                    Text("Matter").font(RelaisType.label).foregroundStyle(RelaisColor.inkSecondary)
                     FieldBox(focused: matterFocused) {
                         TextField("", text: $matter,
-                                  prompt: Text("Code client-dossier").foregroundStyle(RelaisColor.caption))
+                                  prompt: Text("Client-matter code").foregroundStyle(RelaisColor.caption))
                             .font(RelaisType.mono)
                             .foregroundStyle(RelaisColor.ink)
                             .focused($matterFocused)
                             .onSubmit(validate)
                     }
                     .frame(width: 190)
-                    .accessibilityLabel("Dossier client")
+                    .accessibilityLabel("Matter code")
                     Spacer(minLength: 8)
-                    Button("Afficher la réponse — \(price)", action: validate)
+                    Button("Show the answer — \(price)", action: validate)
                         .buttonStyle(InkButtonStyle())
                         .disabled(!ready || busy)
                 }
@@ -304,13 +304,13 @@ struct PreviewCard: View {
         let taken = reports.filter { chosen.contains($0.country) }.flatMap { $0.firms ?? [] }
         var seen = Set<String>()
         let firms = partial ? taken.filter { seen.insert($0).inserted }.map(Format.firm) : Billing.firms(turn)
-        let who = firms.count > 1 ? "\(Format.list(firms)), firmes des auteurs" : "\(firms.first ?? "KPMG"), firme de l'auteur"
-        return "\(price) refacturés à \(who), sur ce dossier. Annulable \(Billing.refundDays) jours."
+        let who = firms.count > 1 ? "\(Format.list(firms)), the authors' firms" : "\(firms.first ?? "KPMG"), the author's firm"
+        return "\(price) recharged to \(who), on this matter. Can be disputed for \(Billing.refundDays) days."
     }
 
     private func refine() {
-        let hint = found?.clarifyText.map { (unsure ? "Pour être sûr : " : "Pour être plus précis : ") + $0 }
-            ?? "Précisez votre situation (pays, clients, montants) puis renvoyez. Rien n'est facturé avant paiement."
+        let hint = found?.clarifyText.map { (unsure ? "To be sure: " : "To be more precise: ") + $0 }
+            ?? "Refine your situation (countries, clients, amounts), then resend. Nothing is charged before payment."
         model.refine(turn, hint: hint)
     }
 
@@ -339,7 +339,7 @@ struct ReportPicker: View {
                             .foregroundStyle(on ? RelaisColor.accent : RelaisColor.caption)
                             .contentTransition(.symbolEffect(.replace))
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Rapport " + Format.country(part.country))
+                            Text(Format.country(part.country) + " report")
                                 .font(RelaisType.sans(14, .semibold))
                                 .foregroundStyle(RelaisColor.ink)
                             Text(Format.euros(Billing.price(result, taking: [part.country]))
@@ -358,8 +358,8 @@ struct ReportPicker: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Rapport \(Format.country(part.country))")
-                .accessibilityValue(on ? "pris" : "non pris")
+                .accessibilityLabel("\(Format.country(part.country)) report")
+                .accessibilityValue(on ? "selected" : "not selected")
                 .accessibilityAddTraits(.isToggle)
             }
         }
@@ -380,7 +380,7 @@ struct VerdictRow: View {
             HStack(alignment: .center, spacing: 16) {
                 if let answers = found.answers {
                     let all = answers == "all"
-                    Label(all ? "Répond à toute votre question" : "Répond en partie",
+                    Label(all ? "Answers your whole question" : "Partly answers",
                           systemImage: all ? "checkmark.circle.fill" : "circle.lefthalf.filled")
                         .font(RelaisType.sans(14, .semibold))
                         .foregroundStyle(all ? RelaisColor.accentText : RelaisColor.caution)
@@ -395,7 +395,7 @@ struct VerdictRow: View {
             if !notCovered.isEmpty {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "exclamationmark.circle").foregroundStyle(RelaisColor.caution)
-                    Text("Non couvert : " + notCovered.joined(separator: ", "))
+                    Text("Not covered: " + notCovered.joined(separator: ", "))
                         .font(RelaisType.sans(14)).foregroundStyle(RelaisColor.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -430,7 +430,7 @@ struct ScoreBreakdown: View {
                 withAnimation(RelaisMotion.pick(RelaisMotion.standard, reduce: reduce)) { open.toggle() }
             } label: {
                 HStack(spacing: 6) {
-                    Text("Comment ce score est calculé").font(RelaisType.small)
+                    Text("How this score is calculated").font(RelaisType.small)
                     Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
                         .rotationEffect(.degrees(open ? 180 : 0))
                 }
@@ -449,7 +449,7 @@ struct ScoreBreakdown: View {
                             Text(f.label).font(RelaisType.small).foregroundStyle(RelaisColor.inkSecondary)
                             Text(f.value).font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
                             Spacer(minLength: 8)
-                            Text("× " + f.weight.formatted(.number.precision(.fractionLength(2)).locale(Format.fr)))
+                            Text("× " + f.weight.formatted(.number.precision(.fractionLength(2)).locale(Locale(identifier: "en_GB"))))
                                 .font(RelaisType.mono)
                                 .foregroundStyle(f.weight >= 1 ? RelaisColor.caption : RelaisColor.ink)
                         }
@@ -457,9 +457,9 @@ struct ScoreBreakdown: View {
                     if let score {
                         Hairline(color: RelaisColor.hairlineSoft)
                         HStack {
-                            Text("100 × facteurs").font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
+                            Text("100 × factors").font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
                             Spacer()
-                            Text("\(Int(score.rounded())) %").font(RelaisType.num(12, .medium))
+                            Text("\(Int(score.rounded()))%").font(RelaisType.num(12, .medium))
                                 .foregroundStyle(RelaisColor.ink)
                         }
                     }
@@ -482,7 +482,7 @@ struct ConfidenceMeter: View {
         return s >= 75 ? "high" : s >= 50 ? "medium" : "low"
     }
     private var label: String {
-        switch level { case "high": "Confiance élevée"; case "medium": "Confiance moyenne"; default: "Confiance faible" }
+        switch level { case "high": "High confidence"; case "medium": "Medium confidence"; default: "Low confidence" }
     }
     private var tone: Color {
         switch level { case "high": RelaisColor.accent; case "medium": RelaisColor.caution; default: RelaisColor.danger }
@@ -504,7 +504,7 @@ struct ConfidenceMeter: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(label).font(RelaisType.sans(13, .medium)).foregroundStyle(RelaisColor.inkTertiary)
                 if let s = confidence.score {
-                    Text("\(shownScore ?? Int(s.rounded())) %")
+                    Text("\(shownScore ?? Int(s.rounded()))%")
                         .font(RelaisType.num(26, .medium)).tracking(-0.5)
                         .foregroundStyle(RelaisColor.ink)
                         .contentTransition(.numericText(value: Double(shownScore ?? Int(s.rounded()))))
@@ -529,7 +529,7 @@ struct ConfidenceMeter: View {
             withAnimation(.easeOut(duration: 0.9).delay(0.35)) { shownScore = target }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label + (confidence.score.map { ", \(Int($0.rounded())) sur 100" } ?? ""))
+        .accessibilityLabel(label + (confidence.score.map { ", \(Int($0.rounded())) out of 100" } ?? ""))
     }
 }
 
@@ -565,7 +565,7 @@ struct CountryFinding: View {
             if let missing = part.missing?.trimmingCharacters(in: .whitespacesAndNewlines), !missing.isEmpty {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "exclamationmark.circle").foregroundStyle(RelaisColor.caution)
-                    Text("Manque : " + missing)
+                    Text("Missing: " + missing)
                         .font(RelaisType.small).foregroundStyle(RelaisColor.inkSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -581,9 +581,9 @@ struct CountryFinding: View {
 
     private var matchTag: (String, Color)? {
         switch part.match {
-        case "exact": ("Même situation que la vôtre", RelaisColor.accentText)
-        case "close": ("Situation proche", RelaisColor.inkSecondary)
-        case "different": ("Autre situation", RelaisColor.caution)
+        case "exact": ("Same situation", RelaisColor.accentText)
+        case "close": ("Similar situation", RelaisColor.inkSecondary)
+        case "different": ("Different situation", RelaisColor.caution)
         default: nil
         }
     }
@@ -597,7 +597,7 @@ struct PreviewReport: View {
         VStack(alignment: .leading, spacing: 8) {
             if let cov = preview.coverage {
                 HStack(alignment: .center, spacing: 8) {
-                    Text("Couvre \(cov.percent) %")
+                    Text("Covers \(cov.percent)%")
                         .font(RelaisType.sans(12, .semibold)).foregroundStyle(RelaisColor.inkSecondary)
                     FlowLayout(spacing: 5) {
                         ForEach(cov.points, id: \.aspect) { p in
@@ -622,16 +622,16 @@ struct PreviewReport: View {
 
     private var lines: [String] {
         guard let c = preview.checks else {
-            return preview.checked == true ? ["Chaque phrase cite un extrait exact, vérifié avant de vous la proposer"] : []
+            return preview.checked == true ? ["Each sentence quotes an exact excerpt, checked before it was offered to you"] : []
         }
         var out: [String] = []
-        if c.wordForWord == true { out.append("Citations exactes du mémo") }
-        if c.figuresInMemos == true { out.append("Chiffres présents dans le mémo") }
-        if let until = c.inForceUntil { out.append("En vigueur jusqu'au \(Format.day(until))") }
+        if c.wordForWord == true { out.append("Exact quotes from the memo") }
+        if c.figuresInMemos == true { out.append("Figures found in the memo") }
+        if let until = c.inForceUntil { out.append("In force until \(Format.day(until))") }
         if let country = c.country, let iso = country.asked, country.covered == true {
-            out.append("Couvre \(Format.country(iso))")
+            out.append("Covers \(Format.country(iso))")
         }
-        if c.published == true { out.append("Relu et publié par la firme de l'auteur") }
+        if c.published == true { out.append("Reviewed and published by the author's firm") }
         return out
     }
 }
@@ -644,8 +644,8 @@ struct OpenParts: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(RelaisType.title).foregroundStyle(RelaisColor.ink)
-                Text("Aucun mémo utilisable ne répond pour \(turn.openParts.count > 1 ? "ces pays" : "ce pays") : "
-                     + "la réponse n'en dit rien et ne le facture pas. Son expert peut vous répondre, le contacter est gratuit.")
+                Text("No usable memo answers for \(turn.openParts.count > 1 ? "these countries" : "this country"): "
+                     + "the answer does not cover it and does not charge for it. Its expert can answer you; contacting them is free.")
                     .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -658,7 +658,7 @@ struct OpenParts: View {
 
     private var title: String {
         let names = turn.openParts.map { Format.country($0.country) }
-        return names.count == 1 ? "\(names[0]) : à voir avec un expert" : "À voir avec un expert : " + names.joined(separator: ", ")
+        return names.count == 1 ? "\(names[0]): needs an expert" : "Needs an expert: " + names.joined(separator: ", ")
     }
 }
 
@@ -681,17 +681,17 @@ struct OpenPartRow: View {
             Spacer(minLength: 8)
             if let e = expert {
                 if sent {
-                    Label("Question envoyée", systemImage: "checkmark")
+                    Label("Question sent", systemImage: "checkmark")
                         .font(RelaisType.caption).foregroundStyle(RelaisColor.success)
                 } else {
-                    Button("Contacter — gratuit") { confirm = true }
+                    Button("Contact — free") { confirm = true }
                         .buttonStyle(QuietButtonStyle(outlined: true))
                         .disabled(turn.expert != nil || model.busyTurn == turn.id)
-                        .confirmationDialog("Envoyer votre question à \(e.authorName) ?", isPresented: $confirm) {
-                            Button("Envoyer la question") { Task { await model.escalate(turn, expert: e.authorId) } }
+                        .confirmationDialog("Send your question to \(e.authorName)?", isPresented: $confirm) {
+                            Button("Send the question") { Task { await model.escalate(turn, expert: e.authorId) } }
                         } message: {
-                            Text("\(e.authorName) la reçoit dans Relais. Le contacter est gratuit, et rien n'est "
-                                 + "refacturé sans votre accord.")
+                            Text("\(e.authorName) receives it in Relais. Contacting them is free, and nothing is "
+                                 + "recharged without your approval.")
                         }
                 }
             }
@@ -699,7 +699,7 @@ struct OpenPartRow: View {
     }
 
     private var byline: String {
-        guard let e = expert else { return "Pas encore d'expert identifié sur ce point" }
+        guard let e = expert else { return "No expert identified on this point yet" }
         let who = [e.authorName, e.authorService].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
         return [who, e.firmIso.map(Format.firm)].compactMap { $0 }.joined(separator: " · ")
     }
@@ -720,7 +720,7 @@ struct RelatedMemos: View {
                 withAnimation(RelaisMotion.pick(RelaisMotion.standard, reduce: reduce)) { expanded = true }
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("À voir aussi").font(RelaisType.label).foregroundStyle(RelaisColor.ink)
+                    Text("See also").font(RelaisType.label).foregroundStyle(RelaisColor.ink)
                     Text(oneLine).font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary).lineLimit(1)
                     Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
                         .foregroundStyle(RelaisColor.inkTertiary)
@@ -731,9 +731,9 @@ struct RelatedMemos: View {
         } else {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("À voir aussi").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
-                    Text("La même situation, traitée par d'autres firmes pour un client d'un autre pays. "
-                         + "Ces mémos ne font pas partie de la réponse et ne sont pas facturés.")
+                    Text("See also").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
+                    Text("The same situation, handled by other firms for a client in another country. "
+                         + "These memos are not part of the answer and are not charged.")
                         .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -748,9 +748,9 @@ struct RelatedMemos: View {
     private var oneLine: String {
         let related = turn.related
         if related.count == 1, let m = related.first {
-            return "\(Format.firm(m.firmIso)) a traité ce sujet pour un client présent \(m.country.map(Format.inCountry) ?? "à l'étranger") · hors réponse"
+            return "\(Format.firm(m.firmIso)) handled this topic for a client \(m.country.map(Format.inCountry) ?? "abroad") · not in the answer"
         }
-        return "\(related.count) mémos d'autres firmes sur la même situation · hors réponse"
+        return "\(related.count) memos from other firms on the same situation · not in the answer"
     }
 }
 
@@ -766,26 +766,26 @@ struct RelatedRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("\(firm) a traité ce sujet pour un client présent \(memo.country.map(Format.inCountry) ?? "dans un autre pays")")
+                Text("\(firm) handled this topic for a client \(memo.country.map(Format.inCountry) ?? "in another country")")
                     .font(RelaisType.sans(14, .medium)).foregroundStyle(RelaisColor.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(byline).font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
             }
             Spacer(minLength: 8)
             if sent {
-                Label("Question envoyée", systemImage: "checkmark")
+                Label("Question sent", systemImage: "checkmark")
                     .font(RelaisType.caption).foregroundStyle(RelaisColor.success)
             } else {
-                Button("Contacter — gratuit") { confirm = true }
+                Button("Contact — free") { confirm = true }
                     .buttonStyle(QuietButtonStyle(outlined: true))
                     .disabled(turn.expert != nil || model.busyTurn == turn.id)
             }
         }
-        .confirmationDialog("Envoyer votre question à \(memo.authorName) ?", isPresented: $confirm) {
-            Button("Envoyer la question") { Task { await model.escalate(turn, expert: memo.authorId) } }
+        .confirmationDialog("Send your question to \(memo.authorName)?", isPresented: $confirm) {
+            Button("Send the question") { Task { await model.escalate(turn, expert: memo.authorId) } }
         } message: {
-            Text("\(memo.authorName) (\(firm)) la reçoit dans Relais. Son mémo ne fait pas partie de la réponse : "
-                 + "le contacter est gratuit, et rien n'est refacturé sans votre accord.")
+            Text("\(memo.authorName) (\(firm)) receives it in Relais. Their memo is not part of the answer: "
+                 + "contacting them is free, and nothing is recharged without your approval.")
         }
     }
 
@@ -844,24 +844,24 @@ struct EscalateButton: View {
     private var price: Double { model.escalationPrice(turn) }
 
     var body: some View {
-        Button("Parler à l'auteur — gratuit") { confirm = true }
+        Button("Talk to the author — free") { confirm = true }
             .buttonStyle(QuietButtonStyle(outlined: outlined))
             .padding(.leading, outlined ? 0 : -10)
             .disabled(model.busyTurn == turn.id || turn.expert != nil)
-            .confirmationDialog("Envoyer votre question à \(author?.authorName ?? "l'auteur") ?",
+            .confirmationDialog("Send your question to \(author?.authorName ?? "the author")?",
                                 isPresented: $confirm) {
-                Button("Envoyer la question") { Task { await model.escalate(turn, expert: author?.authorId) } }
+                Button("Send the question") { Task { await model.escalate(turn, expert: author?.authorId) } }
             } message: {
                 Text(message)
             }
     }
 
     private var message: String {
-        let who = author?.authorName ?? "L'auteur"
-        let firm = author.map { Format.firm($0.firmIso) } ?? "sa firme"
+        let who = author?.authorName ?? "The author"
+        let firm = author.map { Format.firm($0.firmIso) } ?? "their firm"
         let paid = turn.paidEur
-        let deduction = paid > 0 ? " Les \(Format.euros(paid)) déjà refacturés seront déduits." : ""
-        return "\(who) la reçoit dans Relais et vous propose un devis. Rien n'est refacturé à \(firm) avant votre accord.\(deduction)"
+        let deduction = paid > 0 ? " The \(Format.euros(paid)) already recharged will be deducted." : ""
+        return "\(who) receives it in Relais and sends you a quote. Nothing is recharged to \(firm) without your approval.\(deduction)"
     }
 }
 
@@ -913,7 +913,7 @@ struct LevelOneAnswer: View {
                 HStack(spacing: 8) {
                     EscalateButton(turn: turn, result: result, outlined: true)
                     if let first = turn.memos.first {
-                        Button(turn.memos.count > 1 ? "Ouvrir les mémos" : "Ouvrir le mémo") {
+                        Button(turn.memos.count > 1 ? "Open the memos" : "Open the memo") {
                             if turn.memos.count > 1 { memoList = true } else {
                                 model.memoTarget = MemoTarget(memoId: first.id, askId: result.askId)
                             }
@@ -941,7 +941,7 @@ struct LevelOneAnswer: View {
                                 .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
                         }
                         if Billing.canRefund(turn) && !refunding {
-                            Button("Contester (\(Billing.refundDays) jours)") {
+                            Button("Dispute (\(Billing.refundDays) days)") {
                                 withAnimation(RelaisMotion.pick(RelaisMotion.standard, reduce: reduce)) { refunding = true }
                             }
                             .buttonStyle(LinkButtonStyle(font: RelaisType.caption, tone: RelaisColor.inkSecondary))
@@ -949,10 +949,10 @@ struct LevelOneAnswer: View {
                     }
                     Spacer(minLength: 8)
                     Button(action: openReport) {
-                        Label("Rapport PDF", systemImage: "doc.richtext")
+                        Label("PDF report", systemImage: "doc.richtext")
                     }
                     .buttonStyle(QuietButtonStyle(outlined: true, compact: true))
-                    .help("Le rapport signé de cette réponse, à enregistrer ou joindre au dossier")
+                    .help("The signed report of this answer, to save or attach to the matter file")
                 }
                 if let r = turn.receipt, turn.payments.isEmpty {
                     SignatureLine(receipt: r)
@@ -971,8 +971,8 @@ struct LevelOneAnswer: View {
 
             if showDisclaimer {
                 Text(answer.allSatisfy { !$0.citations.isEmpty }
-                     ? "Chaque phrase reprend un extrait exact d'un mémo. Relisez avant de signer."
-                     : "Les phrases numérotées citent le mémo mot pour mot ; les autres le résument. Relisez avant de signer.")
+                     ? "Each sentence quotes an exact excerpt from a memo. Review before signing."
+                     : "Numbered sentences quote the memo word for word; the others summarise it. Review before signing.")
                     .font(RelaisType.caption).foregroundStyle(RelaisColor.caption)
             }
         }
@@ -1021,8 +1021,8 @@ struct LevelOneAnswer: View {
         let memos = turn.memos
         let names = memos.map { "\($0.authorName), \(Format.firm($0.firmIso))" }
         guard let first = memos.first else { return "" }
-        if names.count == 1 { return "D'après le mémo de \(names[0]), \(Format.month(first.date))" }
-        return "D'après \(names.count) mémos de " + Format.list(memos.map(\.authorName))
+        if names.count == 1 { return "Based on the memo by \(names[0]), \(Format.month(first.date))" }
+        return "Based on \(names.count) memos by " + Format.list(memos.map(\.authorName))
     }
 
     private func memo(_ id: String) -> MemoRef? { turn.memos.first { $0.id == id } }
@@ -1042,29 +1042,29 @@ struct RefundForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Pour quel motif contestez-vous ?")
+                Text("On what grounds are you disputing?")
                     .font(RelaisType.sans(14, .medium)).foregroundStyle(RelaisColor.ink)
-                Picker("Motif", selection: $ground) {
+                Picker("Grounds", selection: $ground) {
                     ForEach(ContestGround.allCases) { Text($0.label).tag($0) }
                 }
                 .labelsHidden()
-                Text("Relais vérifie lui-même ce qui peut l'être. Si la contestation est acceptée, la refacturation est annulée.")
+                Text("Relais checks whatever it can itself. If the dispute is accepted, the recharge is cancelled.")
                     .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
             }
             HStack(spacing: 8) {
                 FieldBox(focused: focused) {
                     TextField("", text: $reason,
-                              prompt: Text("Le mémo traite des dividendes, ma question porte sur les intérêts")
+                              prompt: Text("The memo covers dividends; my question is about interest")
                                 .foregroundStyle(RelaisColor.caption))
                         .font(RelaisType.small)
                         .foregroundStyle(RelaisColor.ink)
                         .focused($focused)
                         .onSubmit(submit)
                 }
-                Button("Envoyer la contestation", action: submit)
+                Button("Send the dispute", action: submit)
                     .buttonStyle(InkButtonStyle())
                     .disabled(!ready || model.busyTurn == turn.id)
-                Button("Garder", action: close)
+                Button("Cancel", action: close)
                     .buttonStyle(QuietButtonStyle())
                     .keyboardShortcut(.cancelAction)
             }
@@ -1101,28 +1101,28 @@ struct ReceiptCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Reçu signé").font(RelaisType.head(16, .semibold)).foregroundStyle(RelaisColor.ink)
+                Text("Signed receipt").font(RelaisType.head(16, .semibold)).foregroundStyle(RelaisColor.ink)
                 Spacer()
                 HStack(spacing: 6) {
                     Circle().fill(turn.refunded ? RelaisColor.caution : RelaisColor.success).frame(width: 6, height: 6)
-                    Text(turn.refunded ? "Remboursé" : "Payé").font(RelaisType.sans(12, .medium))
+                    Text(turn.refunded ? "Refunded" : "Paid").font(RelaisType.sans(12, .medium))
                 }
                 .foregroundStyle(turn.refunded ? RelaisColor.caution : RelaisColor.success)
             }
             VStack(alignment: .leading, spacing: 5) {
-                row("Mémo", memos + " · " + Format.list(Billing.firms(turn)))
-                row("Montant", Format.euros(paid) + " · refacturé en interne" + (matter.map { " · dossier \($0)" } ?? ""))
+                row("Memo", memos + " · " + Format.list(Billing.firms(turn)))
+                row("Amount", Format.euros(paid) + " · internal recharge" + (matter.map { " · matter \($0)" } ?? ""))
                 HStack(spacing: 0) {
                     label("Signature")
                     Text("ed25519 · ").foregroundStyle(RelaisColor.inkSecondary)
                     Text(signature).foregroundStyle(ok ? RelaisColor.accentText : RelaisColor.danger)
-                    Text(ok ? " · vérifiée sur ce Mac" : " · NON vérifiée").foregroundStyle(ok ? RelaisColor.inkTertiary : RelaisColor.danger)
+                    Text(ok ? " · verified on this Mac" : " · NOT verified").foregroundStyle(ok ? RelaisColor.inkTertiary : RelaisColor.danger)
                 }
             }
             .font(RelaisType.num(11.5))
             .textSelection(.enabled)
             if !ok {
-                Text("Ne vous fiez pas à cette réponse sans contrôle.").font(RelaisType.caption).foregroundStyle(RelaisColor.danger)
+                Text("Do not rely on this answer without checking it.").font(RelaisType.caption).foregroundStyle(RelaisColor.danger)
             }
         }
         .padding(18)
@@ -1160,10 +1160,10 @@ struct SignatureLine: View {
     }
 
     private var text: String {
-        let print = receipt.sha256.map { " · empreinte \($0.prefix(12))…" } ?? ""
+        let print = receipt.sha256.map { " · fingerprint \($0.prefix(12))…" } ?? ""
         return receipt.verified == true
-            ? "Réponse signée par le moteur Relais, signature vérifiée sur ce Mac\(print)"
-            : "Signature du moteur non vérifiée : ne vous fiez pas à cette réponse sans contrôle\(print)"
+            ? "Answer signed by the Relais engine, signature verified on this Mac\(print)"
+            : "Engine signature NOT verified: do not rely on this answer without checking it\(print)"
     }
 }
 
@@ -1178,7 +1178,7 @@ struct RefundedView: View {
                 .font(RelaisType.body)
                 .lineSpacing(RelaisType.bodyLeading)
                 .foregroundStyle(RelaisColor.ink)
-            Text("La réponse est retirée de cette conversation. Votre motif est inscrit au journal d'audit.")
+            Text("The answer has been removed from this conversation. Your reason is recorded in the audit log.")
                 .font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
             if let reason = turn.refundReason {
                 Text(reason)
@@ -1198,7 +1198,7 @@ struct RefundedView: View {
     private var headline: String {
         let amount = -(turn.refunds ?? []).reduce(0) { $0 + $1.amountEur }
         let matter = turn.matter ?? turn.payments.compactMap(\.matter).first
-        return "Refacturation de \(Format.euros(amount)) annulée" + (matter.map { " sur le dossier \($0)." } ?? ".")
+        return "Recharge of \(Format.euros(amount)) cancelled" + (matter.map { " on matter \($0)." } ?? ".")
     }
 }
 
@@ -1214,7 +1214,7 @@ struct QuotePanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text(count > 1 ? "Extrait original, source \(entry.n) sur \(count)" : "Extrait original")
+                Text(count > 1 ? "Original excerpt, source \(entry.n) of \(count)" : "Original excerpt")
                     .font(RelaisType.caption).foregroundStyle(RelaisColor.inkTertiary)
                 Spacer()
                 Text("\(entry.citation.memoId) \(entry.citation.passageId)")
@@ -1230,13 +1230,13 @@ struct QuotePanel: View {
                 .overlay(alignment: .leading) { Rectangle().fill(RelaisColor.accent).frame(width: 2) }
             Text(attribution).font(RelaisType.caption).foregroundStyle(RelaisColor.inkSecondary)
             HStack(spacing: 2) {
-                Button("Ouvrir le mémo") {
+                Button("Open the memo") {
                     model.memoTarget = MemoTarget(memoId: entry.citation.memoId, askId: askId)
                 }
-                Button("Copier la citation") {
+                Button("Copy the quote") {
                     NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString("« \(entry.citation.quote) » (\(attribution))", forType: .string)
-                    model.show("Citation copiée")
+                    NSPasteboard.general.setString("“\(entry.citation.quote)” (\(attribution))", forType: .string)
+                    model.show("Quote copied")
                 }
             }
             .buttonStyle(QuietButtonStyle(compact: true))
@@ -1337,9 +1337,9 @@ struct ExpertCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var confirm = false
 
-    private var name: String { memo?.authorName ?? "un expert" }
+    private var name: String { memo?.authorName ?? "an expert" }
     private var sentHere: Bool { turn.expert != nil && turn.expert?.expertAuthorId == memo?.authorId }
-    private var firm: String { memo.map { Format.firm($0.firmIso) } ?? "la firme du pays concerné" }
+    private var firm: String { memo.map { Format.firm($0.firmIso) } ?? "the firm in the country concerned" }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -1347,7 +1347,7 @@ struct ExpertCard: View {
                 ExpertFollowUp(turn: turn)
             } else {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(memo?.authorName ?? "Un expert de la firme concernée")
+                    Text(memo?.authorName ?? "An expert from the firm concerned")
                         .font(RelaisType.title).foregroundStyle(RelaisColor.ink)
                     Spacer()
                     if let memo {
@@ -1356,10 +1356,10 @@ struct ExpertCard: View {
                     }
                 }
                 Text(memo.map { [$0.authorService, Format.firm($0.firmIso)].compactMap { $0 }.joined(separator: ", ") }
-                     ?? "Relais transmet la question à la firme du pays concerné.")
+                     ?? "Relais forwards the question to the firm in the country concerned.")
                     .font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
                 if let memo {
-                    Text(memo.question ?? "A traité ce sujet dans un mémo. Son contenu reste dans sa firme.")
+                    Text(memo.question ?? "Has handled this topic in a memo. Its content stays within their firm.")
                         .font(RelaisType.body)
                         .lineSpacing(4)
                         .foregroundStyle(RelaisColor.inkSecondary)
@@ -1376,8 +1376,8 @@ struct ExpertCard: View {
                 .disabled(turn.expert != nil || model.busyTurn == turn.id)
                 .padding(.top, 10)
             }
-            if let email = memo?.authorEmail, let url = mailto(email, subject: "Relais : \(turn.question)") {
-                Link("Écrire à \(email)", destination: url)
+            if let email = memo?.authorEmail, let url = mailto(email, subject: "Relais: \(turn.question)") {
+                Link("Email \(email)", destination: url)
                     .font(RelaisType.small)
                     .padding(.top, 2)
             }
@@ -1386,15 +1386,15 @@ struct ExpertCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .card()
         .animation(RelaisMotion.pick(RelaisMotion.standard, reduce: reduce), value: turn.expert)
-        .confirmationDialog("Envoyer votre question à \(name) ?", isPresented: $confirm) {
-            Button("Envoyer la question") { Task { await model.escalate(turn, expert: memo?.authorId) } }
+        .confirmationDialog("Send your question to \(name)?", isPresented: $confirm) {
+            Button("Send the question") { Task { await model.escalate(turn, expert: memo?.authorId) } }
         } message: {
-            Text("\(memo?.authorName ?? "L'expert") la reçoit dans Relais et vous propose un devis. "
-                 + "Rien n'est facturé tant que vous ne l'avez pas accepté. Le cas échéant, refacturé à \(firm).")
+            Text("\(memo?.authorName ?? "The expert") receives it in Relais and sends you a quote. "
+                 + "Nothing is charged until you accept it. If you do, it is recharged to \(firm).")
         }
     }
 
-    private var label: String { "Contacter \(memo?.authorName ?? "un expert") — gratuit" }
+    private var label: String { "Contact \(memo?.authorName ?? "an expert") — free" }
 }
 
 extension String {
@@ -1425,7 +1425,7 @@ struct BriefView: View {
     /// The answer in a few lines, one per country.
     private var inShort: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("En bref").overline().foregroundStyle(RelaisColor.inkTertiary)
+            Text("In brief").overline().foregroundStyle(RelaisColor.inkTertiary)
             ForEach(brief.parts) { part in
                 if let summary = part.summary, !summary.isEmpty {
                     HStack(alignment: .firstTextBaseline, spacing: 16) {
@@ -1495,14 +1495,14 @@ struct BriefView: View {
         return HStack(alignment: .top, spacing: 12) {
             Rectangle().fill(open != nil && open == n ? RelaisColor.accent : RelaisColor.hairlineStrong).frame(width: 2)
             VStack(alignment: .leading, spacing: 6) {
-                Text(translated ? point.translation! : "« \(point.quote) »")
+                Text(translated ? point.translation! : "“\(point.quote)”")
                     .font(RelaisType.sans(15))
                     .lineSpacing(5)
                     .foregroundStyle(RelaisColor.ink)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                 if translated {
-                    Text("« \(point.quote) »")
+                    Text("“\(point.quote)”")
                         .font(RelaisType.sans(12)).italic()
                         .lineSpacing(3)
                         .foregroundStyle(RelaisColor.inkTertiary)
@@ -1535,7 +1535,7 @@ struct BriefView: View {
     private func source(_ part: BriefPart) -> String? {
         let refs = (part.memos ?? []).compactMap { id in memos.first { $0.id == id } }
         guard !refs.isEmpty else { return nil }
-        return refs.map { "Mémo \($0.id) · \($0.authorName), \(Format.firm($0.firmIso)), \(Format.month($0.date))" }
+        return refs.map { "Memo \($0.id) · \($0.authorName), \(Format.firm($0.firmIso)), \(Format.month($0.date))" }
             .joined(separator: "\n")
     }
 }

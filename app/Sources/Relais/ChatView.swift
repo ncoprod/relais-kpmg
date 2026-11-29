@@ -17,8 +17,8 @@ struct Sidebar: View {
                 Spacer()
                 Button { model.toggleSidebar() } label: { Image(systemName: "sidebar.left") }
                     .buttonStyle(IconButtonStyle())
-                    .help("Masquer la barre latérale (⌃⌘S)")
-                    .accessibilityLabel("Masquer la barre latérale")
+                    .help("Hide sidebar (⌃⌘S)")
+                    .accessibilityLabel("Hide sidebar")
             }
             .padding(.horizontal, 12)
             .frame(height: RelaisSpace.strip)
@@ -32,7 +32,7 @@ struct Sidebar: View {
 
             VStack(spacing: 8) {
                 NewQuestionButton()
-                TextField("", text: $query, prompt: Text("Rechercher").foregroundStyle(RelaisColor.caption))
+                TextField("", text: $query, prompt: Text("Search").foregroundStyle(RelaisColor.caption))
                     .textFieldStyle(.plain)
                     .font(RelaisType.row)
                     .foregroundStyle(RelaisColor.ink)
@@ -58,7 +58,7 @@ struct Sidebar: View {
                         ForEach(group.items) { c in row(c) }
                     }
                     if groups.isEmpty && !query.isEmpty {
-                        Text("Aucune conversation").font(RelaisType.small).foregroundStyle(RelaisColor.caption)
+                        Text("No conversations").font(RelaisType.small).foregroundStyle(RelaisColor.caption)
                             .padding(12)
                     }
                 }
@@ -71,7 +71,7 @@ struct Sidebar: View {
             Button { openWindow(id: "dashboard") } label: {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(model.authorName).font(RelaisType.label).foregroundStyle(RelaisColor.ink)
-                    Text(model.serverDown ? "Serveur injoignable" : Format.firm(model.firmIso))
+                    Text(model.serverDown ? "Server unreachable" : Format.firm(model.firmIso))
                         .font(RelaisType.caption)
                         .foregroundStyle(model.serverDown ? RelaisColor.danger : RelaisColor.inkTertiary)
                 }
@@ -81,16 +81,16 @@ struct Sidebar: View {
                 .contentShape(.rect)
             }
             .buttonStyle(RowStyle(selected: false))
-            .help("Mes mémos (⇧⌘M)")
+            .help("My memos (⇧⌘M)")
             .padding(8)
         }
         .frame(width: RelaisSpace.sidebar)
         .background(RelaisColor.sidebar)
-        .confirmationDialog("Supprimer cette conversation ?", isPresented: Binding(
+        .confirmationDialog("Delete this conversation?", isPresented: Binding(
             get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } })) {
-            Button("Supprimer", role: .destructive) { if let id = confirmDelete { model.delete(id) } }
+            Button("Delete", role: .destructive) { if let id = confirmDelete { model.delete(id) } }
         } message: {
-            Text("Elle disparaît de ce Mac. Le journal d'audit du serveur la garde.")
+            Text("It is removed from this Mac. The server's audit log keeps it.")
         }
     }
 
@@ -113,8 +113,8 @@ struct Sidebar: View {
             }
             .buttonStyle(RowStyle(selected: model.selectedId == c.id))
             .contextMenu {
-                Button("Renommer") { newTitle = c.title; renaming = c.id }
-                Button("Supprimer", role: .destructive) { confirmDelete = c.id }
+                Button("Rename") { newTitle = c.title; renaming = c.id }
+                Button("Delete", role: .destructive) { confirmDelete = c.id }
             }
             .accessibilityAddTraits(model.selectedId == c.id ? .isSelected : [])
         }
@@ -130,7 +130,7 @@ struct Sidebar: View {
         let today = list.filter { cal.isDateInToday($0.createdAt) }
         let recent = list.filter { !cal.isDateInToday($0.createdAt) && $0.createdAt >= week }
         let older = list.filter { $0.createdAt < week }
-        return [("Aujourd'hui", today), ("7 derniers jours", recent), ("Plus ancien", older)].filter { !$0.1.isEmpty }
+        return [("Today", today), ("Previous 7 days", recent), ("Older", older)].filter { !$0.1.isEmpty }
     }
 }
 
@@ -182,7 +182,7 @@ struct NewQuestionButton: View {
     var body: some View {
         Button { model.newConversation() } label: {
             HStack {
-                Text("Nouvelle question").font(RelaisType.sans(14, .medium)).foregroundStyle(RelaisColor.ink)
+                Text("New question").font(RelaisType.sans(14, .medium)).foregroundStyle(RelaisColor.ink)
                 Spacer()
                 Text("⌘N").font(RelaisType.caption).foregroundStyle(RelaisColor.caption)
             }
@@ -207,12 +207,12 @@ struct DetailView: View {
                 if !model.sidebarVisible {
                     Button { model.toggleSidebar() } label: { Image(systemName: "sidebar.left") }
                         .buttonStyle(IconButtonStyle())
-                        .help("Afficher la barre latérale (⌃⌘S)")
-                        .accessibilityLabel("Afficher la barre latérale")
+                        .help("Show sidebar (⌃⌘S)")
+                        .accessibilityLabel("Show sidebar")
                     Button { model.newConversation() } label: { Image(systemName: "square.and.pencil") }
                         .buttonStyle(IconButtonStyle())
-                        .help("Nouvelle question (⌘N)")
-                        .accessibilityLabel("Nouvelle question")
+                        .help("New question (⌘N)")
+                        .accessibilityLabel("New question")
                         .padding(.trailing, 8)
                 }
                 Text(model.selected?.title ?? "")
@@ -222,10 +222,10 @@ struct DetailView: View {
                     .frame(maxWidth: 420, alignment: .leading)
                 Spacer(minLength: 12)
                 Menu {
-                    Button("Journal d'audit") { model.auditAskId = model.selected?.turns.last?.result?.askId }
+                    Button("Audit log") { model.auditAskId = model.selected?.turns.last?.result?.askId }
                         .disabled(model.selected?.turns.last?.result == nil)
-                    Button("Mes mémos") { openWindow(id: "dashboard") }
-                    Button("Proposer un mémo") { model.pickMemoFile() }
+                    Button("My memos") { openWindow(id: "dashboard") }
+                    Button("Submit a memo") { model.pickMemoFile() }
                 } label: {
                     Image(systemName: "ellipsis")
                 }
@@ -233,7 +233,7 @@ struct DetailView: View {
                 .buttonStyle(IconButtonStyle())
                 .menuIndicator(.hidden)
                 .fixedSize()
-                .accessibilityLabel("Plus")
+                .accessibilityLabel("More")
             }
             .padding(.leading, model.sidebarVisible ? 20 : 84)
             .padding(.trailing, 16)
@@ -262,7 +262,7 @@ struct ThreadView: View {
                         Spacer()
                         VStack(spacing: 18) {
                             RelaisMark(size: 40)
-                            Text("Que voulez-vous savoir ?")
+                            Text("What do you want to know?")
                                 .font(RelaisType.display)
                                 .tracking(-0.6)
                                 .foregroundStyle(RelaisColor.ink)
@@ -349,19 +349,19 @@ struct TurnView: View {
                 }
             } else if let failure = turn.failure {
                 if turn.needsSubscription == true {
-                    // the subscription is set in Settings (« Modèle : votre abonnement »)
+                    // the subscription is set in Settings › Model
                     VStack(alignment: .leading, spacing: 10) {
                         Text(failure).font(RelaisType.body).foregroundStyle(RelaisColor.danger)
                         HStack(spacing: 8) {
-                            Button("Reconnecter mon abonnement") { openSettings() }
+                            Button("Reconnect my subscription") { openSettings() }
                                 .buttonStyle(InkButtonStyle(compact: true))
-                            Button("Réessayer") { model.retry(turn) }.buttonStyle(QuietButtonStyle())
+                            Button("Try again") { model.retry(turn) }.buttonStyle(QuietButtonStyle())
                         }
                     }
                 } else {
                     HStack(spacing: 8) {
                         Text(failure).font(RelaisType.body).foregroundStyle(RelaisColor.danger)
-                        Button("Réessayer") { model.retry(turn) }.buttonStyle(QuietButtonStyle())
+                        Button("Try again") { model.retry(turn) }.buttonStyle(QuietButtonStyle())
                     }
                 }
             } else {
@@ -391,44 +391,45 @@ struct EngineSteps: View {
         let steps = turn.steps ?? []
         func has(_ s: String) -> Bool { steps.contains { $0.step == s } }
         guard let scope = steps.first(where: { $0.step == "scope" }) else {
-            return [Line(id: "scope", text: "Lecture de la question et des pays concernés", done: finished)]
+            return [Line(id: "scope", text: "Reading the question and the countries involved", done: finished)]
         }
         let names = (scope.countries ?? []).map(Format.country)
-        var out = [Line(id: "scope", text: names.isEmpty ? "Aucun pays reconnu dans la question"
-                                                         : "Pays concernés : \(Format.list(names))", done: true)]
+        var out = [Line(id: "scope", text: names.isEmpty ? "No country identified in the question"
+                                                         : "\(names.count > 1 ? "Countries" : "Country"): \(Format.list(names))", done: true)]
         guard let rel = steps.first(where: { $0.step == "release" }) else {
-            return out + [Line(id: "release", text: "Interrogation des cabinets du réseau", done: finished)]
+            return out + [Line(id: "release", text: "Querying the network's firms", done: finished)]
         }
         let firms = (rel.firms ?? []).map(Format.firm)
         let n = rel.memos ?? 0
         let who = firms.count <= 3 ? Format.list(firms)
-                                   : "\(firms.prefix(2).joined(separator: ", ")) et \(firms.count - 2) autres cabinets"
-        let asked = rel.asked.map { "\($0) cabinets interrogés · " } ?? ""
+                                   : "\(firms.prefix(2).joined(separator: ", ")) and \(firms.count - 2) other firms"
+        let asked = rel.asked.map { "\($0) firm\($0 > 1 ? "s" : "") queried · " } ?? ""
         let aside = max(0, n - (rel.usable ?? n))
-        out.append(Line(id: "release", text: firms.isEmpty ? "\(asked)aucun n'a de mémo sur ces pays"
-                        : "\(asked)\(who) \(firms.count > 1 ? "ont" : "a") ouvert \(n) mémo\(n > 1 ? "s" : "")"
-                          + (aside > 0 ? " · \(aside) périmé\(aside > 1 ? "s" : "") ou réservé\(aside > 1 ? "s" : "") écarté\(aside > 1 ? "s" : "")" : ""),
+        out.append(Line(id: "release", text: firms.isEmpty
+                        ? (asked.isEmpty ? "No firm has a memo for these countries" : "\(asked)none has a memo for these countries")
+                        : "\(asked)\(who) opened \(Format.count(n, "memo"))"
+                          + (aside > 0 ? " · \(aside) expired or restricted, set aside" : ""),
                         done: true))
         if firms.isEmpty { return out }
         let ans = steps.first(where: { $0.step == "answer" })
         let wrote = ans != nil || has("check") || finished
         let read = n - aside
         if !wrote {
-            out.append(Line(id: "read", text: "Lecture de \(read) mémo\(read > 1 ? "s" : "") et rédaction"
-                            + (names.count > 1 ? ", pays par pays" : ""),
+            out.append(Line(id: "read", text: "Reading \(Format.count(read, "memo")) and drafting"
+                            + (names.count > 1 ? ", country by country" : ""),
                             done: false))
             return out
         }
         let passes = ans?.passes ?? 0
-        out.append(Line(id: "read", text: "\(read) mémo\(read > 1 ? "s" : "") lu\(read > 1 ? "s" : "")"
-                        + (passes > 0 ? " en \(passes) passe\(passes > 1 ? "s" : "")" : ""), done: true))
+        out.append(Line(id: "read", text: "\(Format.count(read, "memo")) read"
+                        + (passes > 0 ? " in \(Format.count(passes, "pass", "passes"))" : ""), done: true))
         if level2 {
-            out.append(Line(id: "expert", text: "Aucun mémo ne répond de façon sûre : un expert est proposé", done: true))
+            out.append(Line(id: "expert", text: "No memo answers reliably: an expert is suggested", done: true))
             return out
         }
         if let c = ans?.cited, c > 0 {
             let multi = (ans?.parts ?? []).count > 1
-            out.append(Line(id: "draft", text: "Réponse rédigée\(multi ? " pays par pays" : "") à partir de \(c) mémo\(c > 1 ? "s" : "")",
+            out.append(Line(id: "draft", text: "Answer drafted\(multi ? " country by country" : "") from \(Format.count(c, "memo"))",
                             done: true))
         }
         // the checks on quotes and figures are code and take milliseconds: done as soon as the step is reported
@@ -436,28 +437,28 @@ struct EngineSteps: View {
         let checked = has("report") || finished
         if ck == nil && !checked { return out }
         if !checked {
-            out.append(Line(id: "check", text: "Vérification des citations, des chiffres et des dates", done: false))
+            out.append(Line(id: "check", text: "Checking quotes, figures and dates", done: false))
             return out
         }
         var found: [String] = []
-        if let q = ck?.quotes { found.append(q ? "citations mot pour mot" : "une phrase n'est pas citée mot pour mot") }
-        if let f = ck?.figures { found.append(f ? "chiffres retrouvés dans les mémos" : "un chiffre absent des mémos") }
-        if let u = ck?.until { found.append("en vigueur jusqu'au \(Format.day(u))") }
-        out.append(Line(id: "check", text: found.isEmpty ? "Citations et chiffres vérifiés"
-                                                         : "Vérifié : \(Format.list(found))", done: true))
+        if let q = ck?.quotes { found.append(q ? "verbatim quotes" : "one sentence is not quoted verbatim") }
+        if let f = ck?.figures { found.append(f ? "figures found in the memos" : "one figure missing from the memos") }
+        if let u = ck?.until { found.append("in force until \(Format.day(u))") }
+        out.append(Line(id: "check", text: found.isEmpty ? "Quotes and figures verified"
+                                                         : "Verified: \(Format.list(found))", done: true))
         let rep = steps.first(where: { $0.step == "report" })
-        let cov = (ck?.aspects ?? 0) > 0 ? "\(ck!.covered ?? 0) aspect\((ck!.covered ?? 0) > 1 ? "s" : "") sur \(ck!.aspects!) traité\((ck!.covered ?? 0) > 1 ? "s" : "") · " : ""
-        let done = "\(cov)situation comparée à la vôtre" + (rep?.score.map { " · confiance \($0) %" } ?? "")
+        let cov = (ck?.aspects ?? 0) > 0 ? "\(ck!.covered ?? 0) of \(Format.count(ck!.aspects!, "aspect")) covered · " : ""
+        let done = "\(cov)situation compared with yours" + (rep?.score.map { " · confidence \($0)%" } ?? "")
         out.append(Line(id: "report", text: finished
                         ? done.prefix(1).uppercased() + done.dropFirst()
-                        : "Comparaison avec votre situation et calcul de la confiance", done: finished))
+                        : "Comparing with your situation and computing confidence", done: finished))
         return out
     }
 
     private var duration: String? {
         guard let end = turn.answeredAt else { return nil }
         let s = Int(end.timeIntervalSince(turn.askedAt).rounded())
-        return s < 60 ? "\(s) s" : "\(s / 60) min \(s % 60) s"
+        return s < 60 ? "\(s)s" : "\(s / 60) min \(s % 60)s"
     }
 
     var body: some View {
@@ -486,8 +487,8 @@ struct EngineSteps: View {
             Button { open.toggle() } label: {
                 HStack(spacing: 6) {
                     RelaisMark(size: 12)
-                    Text(duration.map { "Analyse faite en \($0)" } ?? "Analyse faite")
-                    Text("· \(lines.count) étapes").foregroundStyle(RelaisColor.caption)
+                    Text(duration.map { "Analysed in \($0)" } ?? "Analysis complete")
+                    Text("· \(lines.count) steps").foregroundStyle(RelaisColor.caption)
                     Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
                         .rotationEffect(.degrees(open ? 180 : 0))
                 }
@@ -496,14 +497,14 @@ struct EngineSteps: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(open ? "Masquer les étapes" : "Afficher les étapes")
+            .accessibilityLabel(open ? "Hide steps" : "Show steps")
         } else {
             HStack(spacing: 8) {
                 ThinkingMark()
-                Text("Relais analyse votre question").font(RelaisType.sans(14, .medium))
+                Text("Relais is analysing your question").font(RelaisType.sans(14, .medium))
                     .foregroundStyle(RelaisColor.inkSecondary)
                 TimelineView(.periodic(from: turn.askedAt, by: 1)) { ctx in
-                    Text("\(max(0, Int(ctx.date.timeIntervalSince(turn.askedAt)))) s")
+                    Text("\(max(0, Int(ctx.date.timeIntervalSince(turn.askedAt))))s")
                         .font(RelaisType.small).monospacedDigit()
                         .foregroundStyle(RelaisColor.caption)
                         .contentTransition(.numericText())
@@ -606,13 +607,13 @@ struct Composer: View {
                     Spacer(minLength: 8)
                     Button { model.composerHint = nil } label: { Image(systemName: "xmark") }
                         .buttonStyle(IconButtonStyle(size: 22))
-                        .accessibilityLabel("Masquer l'indication")
+                        .accessibilityLabel("Dismiss hint")
                 }
                 .padding(.horizontal, 14)
                 .padding(.top, 6)
             }
             TextField("", text: $model.composerDraft,
-                      prompt: Text("Posez une question fiscale ou juridique").foregroundStyle(RelaisColor.caption),
+                      prompt: Text("Ask a tax or legal question").foregroundStyle(RelaisColor.caption),
                       axis: .vertical)
                 .font(RelaisType.body)
                 .lineSpacing(4)
@@ -629,19 +630,19 @@ struct Composer: View {
                     Image(systemName: "plus").font(.system(size: 14, weight: .regular))
                 }
                 .buttonStyle(RoundStyle(fill: RelaisColor.selector, ink: RelaisColor.inkSecondary))
-                .help("Proposer un mémo (PDF, Word, Markdown ou texte)")
-                .accessibilityLabel("Proposer un mémo")
+                .help("Submit a memo (PDF, Word, Markdown or plain text)")
+                .accessibilityLabel("Submit a memo")
 
                 Menu {
-                    Picker("Pays", selection: $model.jurisdiction) {
-                        Text("Tous pays").tag(String?.none)
+                    Picker("Country", selection: $model.jurisdiction) {
+                        Text("All countries").tag(String?.none)
                         Divider()
                         ForEach(model.countries) { Text($0.label).tag(Optional($0.iso)) }
                     }
                     .pickerStyle(.inline)
                 } label: {
                     HStack(spacing: 5) {
-                        Text(model.jurisdiction.map(Format.country) ?? "Tous pays")
+                        Text(model.jurisdiction.map(Format.country) ?? "All countries")
                         Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
                     }
                 }
@@ -649,7 +650,7 @@ struct Composer: View {
                 .buttonStyle(QuietButtonStyle(compact: true))
                 .menuIndicator(.hidden)
                 .fixedSize()
-                .help("Droit applicable")
+                .help("Governing law")
 
                 Spacer()
                 sendButton
@@ -676,7 +677,7 @@ struct Composer: View {
         }
         .buttonStyle(RoundStyle(fill: RelaisColor.accent, ink: RelaisColor.onAccent))
         .disabled(empty && !model.isAsking)
-        .accessibilityLabel(model.isAsking ? "Arrêter" : "Envoyer")
+        .accessibilityLabel(model.isAsking ? "Stop" : "Send")
         .keyboardShortcut(.return, modifiers: .command)
     }
 
@@ -756,8 +757,8 @@ struct DropOverlay: View {
         ZStack {
             RelaisColor.scrim.ignoresSafeArea()
             VStack(spacing: 6) {
-                Text("Déposer pour proposer ce mémo").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
-                Text("PDF, Word, Markdown ou texte. Seul le texte part au serveur.")
+                Text("Drop to submit this memo").font(RelaisType.title).foregroundStyle(RelaisColor.ink)
+                Text("PDF, Word, Markdown or plain text. Only the text is sent to the server.")
                     .font(RelaisType.small).foregroundStyle(RelaisColor.inkTertiary)
             }
             .padding(32)

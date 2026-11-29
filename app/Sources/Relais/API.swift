@@ -9,7 +9,7 @@ struct RelaisAPI: Sendable {
     struct ServerError: LocalizedError {
         let status: Int
         let detail: String
-        var errorDescription: String? { detail.isEmpty ? "Le serveur a répondu \(status)." : detail }
+        var errorDescription: String? { detail.isEmpty ? "The server responded with \(status)." : detail }
     }
 
     private static let decoder: JSONDecoder = {
