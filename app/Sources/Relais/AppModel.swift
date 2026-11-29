@@ -195,7 +195,10 @@ final class AppModel {
         let api = self.api
         let credential: String?
         do { credential = try modelCredential() } catch {
-            updateTurn(cid, turn.id) { $0.failure = error.localizedDescription }
+            updateTurn(cid, turn.id) {
+                $0.failure = error.localizedDescription
+                $0.needsSubscription = error is ModelSubscription.Missing
+            }
             return
         }
         // while a question runs, App Nap must not slow the progress polling (the window may sit behind another one)
@@ -240,6 +243,12 @@ final class AppModel {
             } catch let e as URLError {
                 serverDown = true
                 updateTurn(cid, turn.id) { $0.failure = "Le serveur Relais ne répond pas." }
+            } catch let e as RelaisAPI.ServerError where e.status == 424 || e.status == 428 {
+                // 424: the provider refused the requester's subscription; 428: none was sent
+                updateTurn(cid, turn.id) {
+                    $0.failure = e.localizedDescription
+                    $0.needsSubscription = true
+                }
             } catch {
                 updateTurn(cid, turn.id) { $0.failure = error.localizedDescription }
             }

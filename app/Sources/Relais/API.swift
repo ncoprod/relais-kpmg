@@ -36,7 +36,16 @@ struct RelaisAPI: Sendable {
     /// Pays and opens the answer; `countries`: only these country reports (nil: all of them).
     func validate(_ askId: String, matter: String, countries: [String]? = nil) async throws -> Validation {
         struct Body: Encodable { let matter: String; let countries: [String]? }
-        return try await send("POST", "ask/\(askId)/validate", body: Body(matter: matter, countries: countries))
+        var v: Validation = try await send("POST", "ask/\(askId)/validate", body: Body(matter: matter, countries: countries))
+        // the receipt is checked here, on this Mac, with the engine's key pinned in the app: what the bridge says about
+        // it does not count (a bridge on a server is not this Mac)
+        if let r = v.receipt { v.receipt = ReceiptCheck.checked(r, validation: v, askId: askId) }
+        // the full memos kept on this Mac: only those a receipt that holds here names, none without one. Their text is
+        // matched to the signed prints by the bridge (it removes the author's e-mail first, so the app cannot recompute
+        // that fingerprint itself)
+        let signed = v.receipt?.checkedHere == true ? Set((v.receipt?.memos ?? []).map(\.id)) : []
+        v.documents = v.documents?.filter { signed.contains($0.id) }
+        return v
     }
     /// A contest on a fixed ground: only an accepted contest refunds (reading then cancelling is not free).
     func refund(_ askId: String, reason: String, ground: String) async throws -> RefundResult {

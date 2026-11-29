@@ -150,3 +150,65 @@ private let decoder: JSONDecoder = {
     #expect(Invitation.parse("relais1.pasuncode") == nil)
     #expect(Invitation.parse("rien") == nil)
 }
+
+/// GET /authors/{id}/dashboard: on a local server (no network fields) and from a firm's node on the network.
+@Test func decodesTheAuthorSpace() throws {
+    let local = """
+    {"author_id":"a-in-1","memos":[],"uses":0,"earnings_eur":0.0,"expert_requests":0}
+    """
+    let d = try decoder.decode(AuthorDashboard.self, from: Data(local.utf8))
+    #expect(d.memos.isEmpty && d.paidAtEngine == nil && d.released == nil)
+    let network = """
+    {"author_id":"a-de-01","memos":[{"id":"de-2026-001","firm_iso":"DE","author_id":"a-de-01","author_name":"Katrin",
+       "author_service":null,"author_email":null,"date":"2026-02-01","valid_until":"2028-02-01","mode":"auto",
+       "jurisdictions":["DE"],"domains":["vat"],"question":"Q?","why":null}],
+     "uses":0,"earnings_eur":0.0,"expert_requests":1,"released":3,"paid_at_engine":true}
+    """
+    let n = try decoder.decode(AuthorDashboard.self, from: Data(network.utf8))
+    #expect(n.memos.count == 1 && n.released == 3 && n.paidAtEngine == true)
+}
+
+/// Engine v4: a question on several countries comes back with the countries no usable memo answers, each with its
+/// expert, next to the answered parts.
+@Test func decodesTheCountriesLeftOpen() throws {
+    let json = """
+    {"ask_id":"x1","level":"N1","answer":null,"price_eur":1000.0,"jurisdiction":null,"escalation_reasons":[],
+     "memos":[],"parts":[{"country":"IN","memos":["in-1"],"firms":["IN"],"level":"N1"}],
+     "open":[{"country":"DE","memos":[],"reason":"no usable memo answers this part",
+       "experts":[{"author_id":"a-de-01","author_name":"Katrin Vogel","author_service":"VAT","author_email":"k@x",
+         "firm_iso":"DE","memos_on_topic":2,"domains":["vat"],"wrote":[]}]}]}
+    """
+    let r = try decoder.decode(AskResult.self, from: Data(json.utf8))
+    #expect(r.open?.first?.country == "DE")
+    #expect(r.open?.first?.experts?.first?.authorName == "Katrin Vogel")
+    let old = try decoder.decode(AskResult.self, from: Data(#"{"ask_id":"x2","level":"N2","price_eur":0,"escalation_reasons":[],"memos":[],"jurisdiction":null,"answer":null}"#.utf8))
+    #expect(old.open == nil)
+}
+
+/// A receipt signed with a test key, as the network signs it: it holds on this Mac with that key, and not if the answer
+/// shown differs, the key is another one, or the fingerprinted bytes were changed.
+@Test func receiptIsCheckedOnThisMac() throws {
+    let json = #"""
+    {"memos": [{"id": "in-1", "firm_iso": "IN", "author_id": "a-in-1", "author_name": "Priya", "date": "2026-01-01", "mode": "auto"}], "payments": [{"payer": "FR", "payee": "IN", "author_id": "a-in-1", "memo_id": "in-1", "amount_eur": 500.0, "matter": "demo", "reason": "N1"}], "answer": [{"text": "La TVA indienne s'applique « au taux de 18 % ».", "citations": [{"memo_id": "in-1", "passage_id": "p1", "quote": "au taux de 18 %"}]}], "brief": null, "receipt": {"signed_body": "eyJhc2tfaWQiOiJxMSIsImtpbmQiOiJyZWxhaXMtcmVjZWlwdCIsIm1lbW9zIjpbeyJpZCI6ImluLTEiLCJzaGEyNTYiOiJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiIn1dLCJub2RlIjoiWFIiLCJub25jZSI6IjFkMzhmNzBiMGQyMmI1NzhlZjNhNDU5MyIsInNoYTI1NiI6IjRiMjQxN2I2NjA5OGFiNTVjYTdjZGE3OWJkODY5YzU2Yjc2MDllNTA0YjNlMDgyYjUyNmY0ZTM5Y2E3OGNhMGUiLCJ0cyI6MTc5NTk3ODAyN30", "hashed_body": "eyJhbnN3ZXIiOlt7ImNpdGF0aW9ucyI6W3sibWVtb19pZCI6ImluLTEiLCJwYXNzYWdlX2lkIjoicDEiLCJxdW90ZSI6ImF1IHRhdXggZGUgMTggJSJ9XSwidGV4dCI6IkxhIFRWQSBpbmRpZW5uZSBzJ2FwcGxpcXVlIMKrIGF1IHRhdXggZGUgMTggJSDCuy4ifV0sImFza19pZCI6InExIiwiYnJpZWYiOm51bGwsIm1lbW9zIjpbeyJpZCI6ImluLTEiLCJzaGEyNTYiOiJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiYWJhYmFiIn1dLCJwYXltZW50cyI6W3siYW1vdW50X2V1ciI6NTAwLjAsImF1dGhvcl9pZCI6ImEtaW4tMSIsIm1hdHRlciI6ImRlbW8iLCJtZW1vX2lkIjoiaW4tMSIsInBheWVlIjoiSU4iLCJwYXllciI6IkZSIiwicmVhc29uIjoiTjEifV19", "sha256": "4b2417b66098ab55ca7cda79bd869c56b7609e504b3e082b526f4e39ca78ca0e", "memos": [{"id": "in-1", "sha256": "abababababababababababababababababababababababababababababababab"}], "signed_by": "XR", "signature": "VFxTR0dONekiJu6jLJyrarcDScuKd4ivALxNhisfU08BHPjQiClNZLxf5W66celvOUciipZgTayzgDM4Rp-zBw", "key_id": "2a346ddb6c416211", "verified": true, "at": "2026-11-29T18:47:07Z"}}
+    """#
+    let v = try decoder.decode(Validation.self, from: Data(json.utf8))
+    let r = try #require(v.receipt)
+    let keys = ["XR": "CFS9v4li18Yc2ccHewBh_Iq2cdTkRUpbMxvzrYJEFyA"]
+    #expect(ReceiptCheck.holds(r, validation: v, askId: "q1", keys: keys))
+    #expect(!ReceiptCheck.holds(r, validation: v, askId: "another-question", keys: keys))  // a receipt replayed
+    var other = v
+    other = Validation(payments: v.payments, answer: [AnswerSentence(text: "Une autre réponse.", citations: [])], memos: v.memos)
+    #expect(!ReceiptCheck.holds(r, validation: other, askId: "q1", keys: keys))
+    let cheaper = Validation(payments: v.payments.map { LedgerEntry(payer: $0.payer, payee: $0.payee, authorId: $0.authorId,
+        memoId: $0.memoId, amountEur: 1, reason: $0.reason, matter: $0.matter) }, answer: v.answer, memos: v.memos)
+    #expect(!ReceiptCheck.holds(r, validation: cheaper, askId: "q1", keys: keys))
+    #expect(!ReceiptCheck.holds(r, validation: v, askId: "q1"))  // the pinned network key did not sign this test receipt
+    var changed = r
+    changed.hashedBody = r.hashedBody.map { String($0.dropLast(4)) + "AAAA" }
+    #expect(!ReceiptCheck.holds(changed, validation: v, askId: "q1", keys: keys))
+    var shown = r
+    shown.sha256 = "forged"
+    #expect(ReceiptCheck.checked(shown, validation: v, askId: "q1").sha256 == nil)  // not verified: nothing shown as checked
+    let noMemo = Validation(payments: v.payments, answer: v.answer, memos: [])
+    #expect(!ReceiptCheck.holds(r, validation: noMemo, askId: "q1", keys: keys))  // memos shown must be the ones signed
+}

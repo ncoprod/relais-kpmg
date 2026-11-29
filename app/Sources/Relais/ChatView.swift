@@ -323,6 +323,7 @@ struct TurnView: View {
     let turn: Turn
     let first: Bool
     @Environment(AppModel.self) private var model
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         VStack(alignment: .leading, spacing: RelaisSpace.inTurn) {
@@ -347,9 +348,21 @@ struct TurnView: View {
                     LevelTwoAnswer(turn: turn, result: r)
                 }
             } else if let failure = turn.failure {
-                HStack(spacing: 8) {
-                    Text(failure).font(RelaisType.body).foregroundStyle(RelaisColor.danger)
-                    Button("Réessayer") { model.retry(turn) }.buttonStyle(QuietButtonStyle())
+                if turn.needsSubscription == true {
+                    // the subscription is set in Settings (« Modèle : votre abonnement »)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(failure).font(RelaisType.body).foregroundStyle(RelaisColor.danger)
+                        HStack(spacing: 8) {
+                            Button("Reconnecter mon abonnement") { openSettings() }
+                                .buttonStyle(InkButtonStyle(compact: true))
+                            Button("Réessayer") { model.retry(turn) }.buttonStyle(QuietButtonStyle())
+                        }
+                    }
+                } else {
+                    HStack(spacing: 8) {
+                        Text(failure).font(RelaisType.body).foregroundStyle(RelaisColor.danger)
+                        Button("Réessayer") { model.retry(turn) }.buttonStyle(QuietButtonStyle())
+                    }
                 }
             } else {
                 EngineSteps(turn: turn)

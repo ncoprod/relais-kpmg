@@ -155,6 +155,21 @@ extension FoundSummary {
     }
 }
 
+/// A country of the question that no usable memo answers: nothing about it is in the answer (or in the price); its
+/// expert, the author of the closest memo on that country's law, can be contacted for free.
+struct OpenPart: Codable, Hashable, Identifiable {
+    struct Expert: Codable, Hashable, Identifiable {
+        var id: String { authorId }
+        var authorId: String
+        var authorName: String
+        var authorService: String?
+        var firmIso: String?
+    }
+    var id: String { country }
+    var country: String
+    var experts: [Expert]?
+}
+
 /// A memo of another firm on the same situation, but for a client of another country. Not used in the answer, not
 /// paid; contacting its author is free.
 struct RelatedMemo: Codable, Hashable, Identifiable {
@@ -195,6 +210,9 @@ struct Receipt: Codable, Hashable {
     var verified: Bool?
     var at: String?
     var memos: [MemoPrint]?
+    var signedBody: String?  // the exact bytes the engine signed (base64url)
+    var hashedBody: String?  // the exact bytes whose SHA-256 the engine signed: the answer, its brief, memos, payments
+    var checkedHere: Bool?   // checked on this Mac by ReceiptCheck (signature, fingerprint, answer shown)
 }
 
 extension Receipt {
@@ -207,6 +225,9 @@ extension Receipt {
         verified = try? c.decodeIfPresent(Bool.self, forKey: .verified)
         at = try? c.decodeIfPresent(String.self, forKey: .at)
         memos = try? c.decodeIfPresent([MemoPrint].self, forKey: .memos)
+        signedBody = try? c.decodeIfPresent(String.self, forKey: .signedBody)
+        hashedBody = try? c.decodeIfPresent(String.self, forKey: .hashedBody)
+        checkedHere = try? c.decodeIfPresent(Bool.self, forKey: .checkedHere)
     }
 }
 
@@ -253,6 +274,7 @@ struct AskResult: Codable, Hashable, Identifiable {
     let jurisdiction: String?
     var parts: [FoundPart]?
     var related: [RelatedMemo]?  // other firms, same situation, another country's client: not in the answer
+    var open: [OpenPart]?  // countries of the question no usable memo answers: each with its expert, free to contact
 
     var id: String { askId }
     var isLevel1: Bool { level == "N1" }
@@ -408,6 +430,10 @@ struct AuthorDashboard: Codable, Hashable {
     let uses: Int
     let earningsEur: Double
     let expertRequests: Int
+    /// On the network, from the author's firm's node: the questions it released their memos for to the network's
+    /// engine, and whether automatic answers are paid at the engine (their payments are then not counted here).
+    var released: Int?
+    var paidAtEngine: Bool?
 }
 
 struct Memo: Codable, Hashable, Identifiable {
@@ -447,6 +473,7 @@ struct Turn: Codable, Hashable, Identifiable {
     let askedAt: Date
     var result: AskResult?
     var failure: String?
+    var needsSubscription: Bool?  // the failure is the requester's model subscription (missing, refused or expired)
     var ledger: [LedgerEntry]?  // before the preview step, validate returned the lines only
     var validation: Validation?
     var matter: String?
@@ -473,6 +500,7 @@ struct Turn: Codable, Hashable, Identifiable {
     var brief: Brief? { validation?.brief }
     var receipt: Receipt? { validation?.receipt }
     var related: [RelatedMemo] { (result?.related ?? []).filter { !$0.authorId.isEmpty } }
+    var openParts: [OpenPart] { (result?.open ?? []).filter { !$0.country.isEmpty } }
     var payments: [LedgerEntry] { validation?.payments ?? ledger ?? [] }
     var refunded: Bool { !(refunds ?? []).isEmpty }
     /// Net amount re-invoiced for this question, from the server's lines.
