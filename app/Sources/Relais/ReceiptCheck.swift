@@ -63,7 +63,8 @@ enum ReceiptCheck {
         guard let s = try? d.decode(Signed.self, from: signed), s.kind == "relais-receipt", s.node == node,
               s.askId == askId, let h = try? d.decode(Hashed.self, from: hashed), h.askId == askId,
               hex(SHA256.hash(data: hashed)) == s.sha256 else { return nil }
-        guard (h.answer ?? []) == (v.answer ?? []), h.brief == v.brief, (h.payments ?? []) == v.payments,
+        guard let shownAnswer = v.answer, let signedAnswer = h.answer, signedAnswer == shownAnswer,
+              h.brief == v.brief, let signedPayments = h.payments, signedPayments == v.payments,
               (h.memos ?? []) == (s.memos ?? []),
               let shown = v.memos.map({ $0.map(\.id) }), let prints = s.memos.map({ $0.map(\.id) }),
               shown.count == prints.count, Set(shown).count == shown.count, Set(shown) == Set(prints)
