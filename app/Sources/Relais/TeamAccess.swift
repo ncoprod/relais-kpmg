@@ -15,8 +15,10 @@ struct Invitation: Codable, Equatable {
     var seat: String
 
     static func parse(_ code: String) -> Invitation? {
-        let raw = code.trimmingCharacters(in: .whitespacesAndNewlines)
-            .split(separator: " ").last.map(String.init) ?? ""  // a whole line of the list ("equipe-a relais1.…") works too
+        // from "relais1." on, every space and line break is dropped: a whole line of the list ("equipe-a relais1.…")
+        // and a code copied from a PDF, where it wraps over several lines, both work
+        guard let start = code.range(of: "relais1.") else { return nil }
+        let raw = String(code[start.lowerBound...].filter { !$0.isWhitespace })
         guard raw.hasPrefix("relais1."), let data = Seal.unb64(String(raw.dropFirst(8))),
               let inv = try? JSONDecoder().decode(Invitation.self, from: data),
               let u = URL(string: inv.url), u.scheme == "https", inv.key.count >= 32,

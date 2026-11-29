@@ -5,6 +5,8 @@
 Ce dépôt contient **l'app Mac** (code source et version prête à installer) et la **documentation** pour comprendre le projet, l'essayer et le présenter.
 
 > Toutes les données de la démo sont fictives : les 990 mémos, les auteurs et les dossiers ont été générés pour le test. Aucune donnée de KPMG n'est utilisée.
+>
+> **Version de travail.** Les slides et la mise en page seront refaites ; l'architecture et le fonctionnement restent les mêmes. App Mac uniquement (macOS 26 ou plus récent).
 
 ![Le rapport avant paiement](docs/img/rapport.png)
 
@@ -30,7 +32,7 @@ curl -fsSL https://raw.githubusercontent.com/ncoprod/relais-kpmg/main/install.sh
 
 Elle télécharge la dernière version et la place dans Applications. Vous pouvez aussi passer par la [page des versions](https://github.com/ncoprod/relais-kpmg/releases) : décompressez `Relais.zip`, glissez l'app dans Applications, puis ouvrez-la par clic droit › Ouvrir. L'app n'est pas signée avec un certificat de développeur Apple, et macOS demande cette confirmation une fois.
 
-**2. Rejoindre le réseau de test.** Au premier lancement, collez le **code d'invitation** que Nico vous a envoyé (une ligne qui commence par `relais1.`). Chaque code donne une place à une personne. Ne le partagez pas.
+**2. Rejoindre le réseau de test.** Au premier lancement, une fenêtre demande votre **code d'invitation** : collez celui que l'équipe vous a envoyé (une ligne qui commence par `relais1.`), c'est tout. Gardez-le pour vous : il ne doit pas être publié.
 
 **3. Connecter votre propre abonnement.** Le modèle tourne toujours sur **votre** abonnement, jamais sur celui de quelqu'un d'autre. Vous avez deux choix :
 
@@ -52,7 +54,7 @@ Les paiements sont fictifs : aucun argent ne circule sur le réseau de test.
 | Document | Pour qui |
 |---|---|
 | [Mémo de présentation (PDF)](docs/Relais-memo.pdf) | Tout comprendre en 10 minutes, benchmarks compris |
-| [Slides (PDF)](docs/Relais-slides.pdf) | La présentation |
+| [Slides (PDF)](docs/Relais-slides.pdf) | La présentation, version provisoire : elle sera refaite |
 | [Comment ça marche](docs/comment-ca-marche.md) | Le parcours complet et ce qui se passe sur le réseau |
 | [Benchmarks](docs/benchmarks.md) | Comment on mesure la qualité, et les résultats |
 | [Sécurité et confidentialité](docs/securite.md) | Qui voit quoi, ce qui est vérifié par le code |
@@ -60,7 +62,7 @@ Les paiements sont fictifs : aucun argent ne circule sur le réseau de test.
 
 ## Le code de l'app
 
-L'app est en Swift et SwiftUI, native macOS. Elle ne prend aucune décision métier : elle affiche ce que le réseau renvoie et vérifie elle-même ce qui la concerne (reçu signé, empreinte des mémos). Le dossier [app/](app) contient tout :
+L'app est en Swift et SwiftUI, native macOS. Elle ne prend aucune décision métier : elle affiche ce que le réseau renvoie et le résultat des vérifications (reçu signé, empreinte des mémos). Le dossier [app/](app) contient tout :
 
 ```bash
 cd app

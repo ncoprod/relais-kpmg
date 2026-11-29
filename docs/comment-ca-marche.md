@@ -27,7 +27,7 @@ Contacter un auteur est toujours gratuit. Un rapport payé peut être contesté 
 
 **1. Connexion.** On se connecte avec le compte de sa firme (authentification unique ; à terme Entra ID chez KPMG). Payer demande de confirmer un second facteur.
 
-**2. La question part chiffrée.** L'app chiffre la question sur le Mac. Seul le moteur du réseau peut la lire. Le routeur, qui relie tout le monde, ne voit que du chiffré : il gère l'identité, l'acheminement et le registre des paiements, jamais le contenu.
+**2. La question part chiffrée.** La question est chiffrée avant d'entrer dans le réseau. Seul le moteur du réseau peut la lire. Le routeur, qui relie tout le monde, ne voit que du chiffré : il gère l'identité, l'acheminement et le registre des paiements, jamais le contenu.
 
 **3. Le moteur cherche les pays concernés.** Pour la question SaaS : l'Inde et l'Allemagne. Un pays cité seulement comme contexte ne déclenche pas de recherche.
 
@@ -46,7 +46,7 @@ Contacter un auteur est toujours gratuit. Un rapport payé peut être contesté 
 **8. Paiement et réponse.** Le demandeur choisit les pays, saisit un code dossier et confirme avec son second facteur. Il reçoit :
 - la réponse, par pays, chaque phrase avec sa citation et sa traduction ;
 - les mémos complets cités ;
-- un **reçu signé** par le moteur : l'empreinte de la réponse et de chaque mémo. L'app le vérifie elle-même avec la clé publique du moteur ;
+- un **reçu signé** par le moteur : l'empreinte de la réponse et de chaque mémo. sa signature est vérifiée avec la clé publique épinglée du moteur ;
 - un rapport PDF filigrané au nom du demandeur.
 
 **9. À voir aussi.** Relais signale les mémos d'autres firmes qui ont traité le sujet pour un client présent dans le pays, par exemple KPMG France pour un client en Inde. Ces mémos ne sont pas lus par le moteur et ne sont pas facturés : on peut juste contacter leur auteur gratuitement.

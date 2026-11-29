@@ -20,7 +20,14 @@ enum TextExtract {
             guard let doc = PDFDocument(url: url) else { throw Unsupported() }
             text = doc.string ?? ""
         case "docx", "doc", "rtf", "odt":
-            text = try NSAttributedString(url: url, options: [:], documentAttributes: nil).string
+            // the type is set from the extension, never sniffed: a renamed HTML file is not loaded as HTML
+            let type: NSAttributedString.DocumentType = switch url.pathExtension.lowercased() {
+            case "docx": .officeOpenXML
+            case "doc": .docFormat
+            case "rtf": .rtf
+            default: .openDocument
+            }
+            text = try NSAttributedString(url: url, options: [.documentType: type], documentAttributes: nil).string
         case "md", "markdown", "txt", "text":
             text = try String(contentsOf: url, encoding: .utf8)
         default:

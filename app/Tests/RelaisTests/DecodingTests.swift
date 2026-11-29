@@ -137,3 +137,16 @@ private let decoder: JSONDecoder = {
         #expect(mailto(bad) == nil)
     }
 }
+
+/// An invitation pasted as one line, as a line of the list, or copied from a PDF where it wraps: all three join.
+@Test func invitationSurvivesLineBreaks() throws {
+    let json = #"{"v":1,"url":"https://relais.example/equipe/a","key":"\#(String(repeating: "k", count: 40))","model":"\#(Seal.b64(Data(count: 32)))","seat":"a"}"#
+    let code = "relais1." + Seal.b64(Data(json.utf8))
+    let wrapped = stride(from: 0, to: code.count, by: 50).map { i in
+        String(code.dropFirst(i).prefix(50)) }.joined(separator: "\n")
+    for pasted in [code, "equipe-a  " + code, wrapped, "  " + wrapped + " \n"] {
+        #expect(Invitation.parse(pasted)?.seat == "a")
+    }
+    #expect(Invitation.parse("relais1.pasuncode") == nil)
+    #expect(Invitation.parse("rien") == nil)
+}

@@ -29,7 +29,7 @@ Trois raisons :
 Sur la même série de questions, avec les mêmes mémos, Relais fait 163/175 contre 156 pour Claude Code et 144 pour Codex. Relais peut aussi s'ouvrir dans Copilot (via Copilot Studio) comme point d'entrée.
 
 **Qu'est-ce qui ne marche pas encore bien ?**
-Les questions sur trois pays ou plus : Relais y est trop prudent et renvoie vers un expert. Il manque aussi le client Windows. Et les mémos de la démo sont générés : il faut un pilote avec de vrais mémos.
+Les questions sur trois pays ou plus : Relais y est trop prudent et renvoie vers un expert. L'app n'existe que sur Mac pour l'instant. Et les mémos de la démo sont générés : il faut un pilote avec de vrais mémos.
 
 **Comment avez-vous mesuré ?**
 Avec des séries de questions scellées avant chaque mesure, sans que personne les lise. Chaque série n'est utilisée qu'une fois. Le détail est dans [benchmarks.md](benchmarks.md).

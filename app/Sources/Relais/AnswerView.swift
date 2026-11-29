@@ -1041,7 +1041,7 @@ struct ReceiptCard: View {
                     label("Signature")
                     Text("ed25519 · ").foregroundStyle(RelaisColor.inkSecondary)
                     Text(signature).foregroundStyle(ok ? RelaisColor.accentText : RelaisColor.danger)
-                    Text(ok ? " · vérifiée sur ce Mac" : " · NON vérifiée").foregroundStyle(ok ? RelaisColor.inkTertiary : RelaisColor.danger)
+                    Text(ok ? " · vérifiée" : " · NON vérifiée").foregroundStyle(ok ? RelaisColor.inkTertiary : RelaisColor.danger)
                 }
             }
             .font(RelaisType.num(11.5))

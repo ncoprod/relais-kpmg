@@ -32,10 +32,10 @@ Le modèle rédige. Le code décide de ce qui est montré :
 
 ## Chiffrement et signatures
 
-- La question est **chiffrée sur le Mac** pour le moteur seul (X25519, HKDF-SHA256, AES-256-GCM). La réponse revient chiffrée pour la clé de l'appareil.
+- La question est **chiffrée pour le moteur seul** (X25519, HKDF-SHA256, AES-256-GCM) avant d'entrer dans le réseau. La réponse revient chiffrée de la même façon.
 - Les clés des firmes et du moteur sont **épinglées** dans la configuration du réseau. Un routeur compromis ne peut pas glisser sa propre clé pour lire les questions.
 - Chaque message entre le routeur et une firme est **signé** (Ed25519), horodaté et à usage unique.
-- Le demandeur reçoit un **reçu signé** : l'empreinte (SHA-256) de la réponse et de chaque mémo. L'app le vérifie elle-même. Un mémo dont l'empreinte ne correspond pas n'est pas affiché.
+- Le demandeur reçoit un **reçu signé** : l'empreinte (SHA-256) de la réponse et de chaque mémo. La signature est vérifiée avec la clé publique épinglée du moteur avant d'être affichée. Un mémo dont l'empreinte ne correspond pas n'est pas affiché.
 - Chaque firme tient un **journal chaîné** de ce qu'elle remet : toute modification après coup se voit.
 
 ## Connexion et paiement
